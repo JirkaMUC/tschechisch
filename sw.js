@@ -1,4 +1,4 @@
-const CACHE='cz-trainer-20261211-final688';
+const CACHE='cz-trainer-20261211-compact-audio688-v2-susanna';
 const PAGE='./index.html';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.add(new Request(PAGE,{cache:'reload'}))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim());});
