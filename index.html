@@ -321,9 +321,9 @@ $('wlBack').onclick=()=>{
  $('wlOpen').focus({preventScroll:true});window.scrollTo(0,y);
 };
 view.addEventListener('keydown',e=>{if(e.key==='Escape')$('wlBack').click()});
-$('wlPrint').onclick=()=>window.print();
+
 $('wlSave').onclick=()=>{
- const html='<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tschechisch · Wortliste</title>'+$('wlStyle').outerHTML+page.outerHTML+'<body class="wlActive"><div id="wlView"><nav><button id="wlPrint" onclick="window.print()">Direkt drucken · A4</button><button type="button" id="wlPdf">Als PDF speichern</button></nav>'+$('wlSheet').outerHTML+'</div>'+$('wlExporter').outerHTML+'</body></html>';
+ const html='<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tschechisch · Wortliste</title>'+$('wlStyle').outerHTML+page.outerHTML+'<body class="wlActive"><div id="wlView"><nav><button id="wlPrint">Direkt drucken · A4</button><button type="button" id="wlPdf">Als PDF speichern</button></nav>'+$('wlSheet').outerHTML+'</div>'+$('wlExporter').outerHTML+'</body></html>';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.download='Wortliste_Tschechisch.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 };
 })();
@@ -836,7 +836,36 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 const by=id=>document.getElementById(id);
 // Measure once per list, outside the print dialog. Keep the result detached
 // so it cannot change the HTML export, PDF export or screen reader output.
-let cache=null,frame=0;
+let cache=null,frame=0,printer=null;
+// The print button targets a preloaded document containing only the A4 sheets.
+function preparePrinter(){
+ if(printer||!cache)return;
+ const f=document.createElement('iframe');
+ f.title='Wortliste A4';f.tabIndex=-1;f.setAttribute('aria-hidden','true');
+ f.style.cssText='position:fixed;left:-12000px;top:0;width:182mm;height:271mm;border:0;pointer-events:none';
+ document.body.append(f);
+ try{
+ const d=f.contentDocument;
+ d.documentElement.lang='de';
+ d.title=by('wlTitle').textContent;
+ const style=d.createElement('style');
+ style.textContent=by('wlStyle').textContent+
+ '@page{size:A4 portrait;margin:13mm 14mm}body{margin:0}#wlView,#wlSheet{margin:0;padding:0;box-shadow:none;border:0}#wlSheet .wlPrintPages{position:static;width:100%}';
+ d.head.append(style);
+ d.body.className='wlActive';
+ const view=d.createElement('div'),sheet=d.createElement('div');
+ view.id='wlView';sheet.id='wlSheet';
+ sheet.append(d.importNode(cache,true));view.append(sheet);d.body.append(view);
+ printer=f;
+ }catch(e){f.remove();console.warn(e)}
+}
+by('wlPrint').onclick=()=>{
+ if(!printer){build();preparePrinter()}
+ if(printer?.contentWindow){
+ try{printer.contentWindow.print();return}catch(e){console.warn(e)}
+ }
+ window.print();
+};
 function detach(){
  const sheet=by('wlSheet');
  sheet.classList.remove('wlPaged');
@@ -844,7 +873,7 @@ function detach(){
 }
 function reset(){
  cancelAnimationFrame(frame);
- detach();cache=null;
+ detach();cache=null;printer?.remove();printer=null;
 }
 function build(){
  if(cache || by('wlView').hidden)return;
@@ -889,7 +918,7 @@ function build(){
 function schedule(){
  reset();
  if(!by('wlView').hidden)frame=requestAnimationFrame(()=>{
- frame=requestAnimationFrame(build);
+ frame=requestAnimationFrame(()=>{build();preparePrinter()});
  });
 }
 new MutationObserver(schedule).observe(by('wlView'),{attributes:true,attributeFilter:['hidden']});
