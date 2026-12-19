@@ -222,20 +222,25 @@ body.wlActive>main{display:none!important}
 #wlView #wlPrint{background:#11457e;color:white}
 #wlView button:disabled{opacity:.5;cursor:default}
 #wlSheet{padding:4%;background:white;border-radius:10px;box-shadow:0 3px 20px #173a6010}
-#wlTitle{font-size:1.55em;line-height:1.2;margin:0 0 .25em}
-#wlDate{font-size:.85em;margin:0 0 .25em;font-weight:600}
-#wlInfo{font-size:.85em;color:#465b71;margin:0 0 1em}
+#wlTitle,.wlPageTitle{font-size:1.55em;line-height:1.2;margin:0 0 .25em}
+#wlDate,.wlPageDate{font-size:.85em;margin:0 0 .25em;font-weight:600}
+#wlInfo,.wlPageInfo{font-size:.85em;color:#465b71;margin:0 0 1em}
 
 #wlSheet .ma{color:#419bd1}
 #wlSheet .mi{color:#174dad}
 #wlSheet .f{color:#c92e39}
 #wlSheet .n{color:#16803c}
 #wlSheet{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#wlKey{margin:0 0 1em;padding:.6em 0;border-top:1px solid #ced8e2;border-bottom:1px solid #ced8e2;break-inside:avoid;break-after:avoid}
-#wlKey p{margin:0;font-size:.9em}
-#wlKey b{white-space:nowrap}
-#wlKey p+p{font-size:.79em;margin-top:.4em;line-height:1.35}
+#wlKey,.wlPageKey{margin:0 0 1em;padding:.6em 0;border-top:1px solid #ced8e2;border-bottom:1px solid #ced8e2;break-inside:avoid;break-after:avoid}
+#wlKey p,.wlPageKey p{margin:0;font-size:.9em}
+#wlKey b,.wlPageKey b{white-space:nowrap}
+#wlKey p+p,.wlPageKey p+p{font-size:.79em;margin-top:.4em;line-height:1.35}
 #wlSheet u{text-underline-offset:.1em;text-decoration-thickness:1px}
+#wlSheet .wlPrintPages{position:absolute;left:-20000px;top:0;width:180mm;font:10.5pt/1.23 Arial,sans-serif;color:#17263a;-webkit-text-size-adjust:100%}
+#wlSheet .wlPrintPage{display:flow-root}
+#wlSheet .wlPrintPage tbody tr:first-child td{padding-top:.36em}
+#wlSheet .wlPrintPage tbody tr:last-child td{padding-bottom:.36em}
+#wlSheet .wlPageTitle{font-weight:bold}
 #wlSheet table{width:100%;table-layout:fixed;border-collapse:collapse;font:inherit}
 #wlSheet td,#wlSheet th{width:50%;text-align:left;vertical-align:top;padding:0 .6em .14em 0;overflow-wrap:anywhere;border:none;font:inherit;color:inherit}
 #wlSheet tr>:last-child{border-left:1px solid #ced8e2;padding-left:.7em;padding-right:0}
@@ -251,7 +256,10 @@ body.wlActive,#wlView,#wlSheet{margin:0;padding:0;max-width:none;box-shadow:none
 body.wlActive>:not(#wlView),#wlView nav{display:none!important}
 #wlView{font:10.5pt/1.23 Arial,sans-serif}
 #wlSheet th,#wlSheet span,#wlInfo{color:black}
-#wlSheet thead{display:table-header-group}
+#wlSheet.wlPaged > :not(.wlPrintPages){display:none!important}
+#wlSheet .wlPrintPages{display:block;position:static;width:100%}
+#wlSheet .wlPrintPage+.wlPrintPage{page-break-before:always;break-before:page}
+#wlSheet .wlPrintPage{width:100%}
 #wlSheet tbody,#wlSheet tr{page-break-inside:avoid;break-inside:avoid}
 #wlSheet tbody tr:first-child td{padding-top:.36em}
 #wlSheet tbody tr:last-child td{padding-bottom:.36em}
@@ -826,6 +834,45 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
 ;(()=>{
 const by=id=>document.getElementById(id);
+// Build explicit A4 pages so Safari need not repeat a table header.
+function clearPages(){
+ const sheet=by('wlSheet');
+ sheet.classList.remove('wlPaged');
+ sheet.querySelector('.wlPrintPages')?.remove();
+}
+function preparePages(){
+ if(by('wlView').hidden)return;
+ clearPages();
+ const sheet=by('wlSheet'),src=sheet.querySelector('table');
+ if(!src.tBodies.length)return;
+ const pages=document.createElement('div');
+ pages.className='wlPrintPages';sheet.append(pages);
+ const table=src.cloneNode(true);
+ pages.append(table);
+ const bodies=Array.from(table.tBodies);
+ const heights=bodies.map(b=>b.getBoundingClientRect().height);
+ for(const body of bodies)body.remove();
+ table.remove();
+ function page(first){
+ const box=document.createElement('div');
+ box.className='wlPrintPage';
+ for(const item of first?['Title','Date','Info','Key']:['Title','Date','Info']){
+ const part=by('wl'+item).cloneNode(true);
+ part.removeAttribute('id');part.className='wlPage'+item;box.append(part);
+ }
+ const grid=table.cloneNode(true);
+ box.append(grid);pages.append(box);
+ return {grid,space:262*96/25.4-box.getBoundingClientRect().height};
+ }
+ let current=page(true);
+ bodies.forEach((b,i)=>{
+ if(heights[i]>current.space && current.grid.tBodies.length)current=page(false);
+ current.grid.append(b);current.space-=heights[i];
+ });
+ sheet.classList.add('wlPaged');
+}
+window.addEventListener('beforeprint',preparePages);
+window.addEventListener('afterprint',clearPages);
 by('wlPdf').onclick=()=>{
  try{
  const doc=new window.jspdf.jsPDF({unit:'pt',format:'a4',compress:true,putOnlyUsedFonts:true});
@@ -836,6 +883,7 @@ by('wlPdf').onclick=()=>{
  const date=by('wlDate').textContent, [day,month,year]=date.match(/\d+/g);
  const stamp=day+'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ')[Number(month)-1]+year;
  const title=by('wlTitle').textContent;
+ const dot=by('wlInfo').textContent.match(/[🟢🟡🔴⚪🔵]/u)?.[0];
  const filters=by('wlInfo').textContent.replace(/[🟢🟡🔴⚪🔵]\s*/gu,'');
  doc.setProperties({title:'Tschechisch · '+title+' · '+date});
  const left=39,right=556,col=306,width=243;
@@ -847,9 +895,11 @@ by('wlPdf').onclick=()=>{
  let y;
  function header(){
  font('bold',16);draw(title,left,48,navy);
- font('normal',10);draw(date,right-doc.getTextWidth(date),48,grey);
- y=66;
- for(const t of doc.splitTextToSize(filters,515)){draw(t,left,y,grey);y+=12}
+ font('bold',10);draw(date,left,65,ink);
+ y=80;font('normal',10);
+ if(dot)doc.setFillColor({'🟢':'#16803c','🟡':'#efbd22','🔴':'#cb1821','⚪':'#c6cdd6','🔵':'#174dad'}[dot]).circle(left+4,y-3.5,4,'F');
+ for(const t of doc.splitTextToSize(filters,dot?501:515)){draw(t,left+(dot?13:0),y,grey);y+=12}
+ line(y-4);
  if(doc.getNumberOfPages()===1){
  let xx=left;
  font('bold',10.5);y+=5;
