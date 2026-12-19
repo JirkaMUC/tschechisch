@@ -249,6 +249,10 @@ body.wlActive>main{display:none!important}
 #wlSheet tbody tr:last-child td{padding-bottom:.5em;border-bottom:1px solid #ccd5dc}
 #wlSheet strong{font-weight:700}
 #wlSheet span{display:inline-block;font-size:.81em;color:#45586a}
+#wlSheet .wlHistory{display:flex;align-items:center;flex-wrap:wrap;gap:3px;margin:.22em 0 .11em;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#wlSheet .wlHistory i{box-sizing:border-box;width:9px;height:9px;border:4.5px solid;border-radius:50%;flex:none}
+#wlSheet .wlHistory i[data-dot="empty"]{border:1px solid #aeb9c4}
+#wlSheet .wlHistory span{font-weight:bold;color:#11457e;margin-left:3px;white-space:nowrap}
 #wlSheet em{font-weight:400;font-style:italic}
 @media screen and (max-width:600px){#wlView{font-size:14px;padding:6px}#wlSheet{padding:10px}}
 @media print{
@@ -268,7 +272,7 @@ body.wlActive>:not(#wlView),#wlView nav{display:none!important}
 <div id="wlView" hidden>
 <nav><button id="wlBack">← Zum Trainer</button>
 <button type="button" id="wlPrint">Direkt drucken · A4</button><button type="button" id="wlPdf">Als PDF speichern</button><button type="button" id="wlSave">Als HTML speichern</button></nav>
-<div id="wlSheet"><h1 id="wlTitle" tabindex="-1"></h1><p id="wlDate"></p><p id="wlInfo"></p><div id="wlKey"><p><b class="ma">männlich belebt</b> · <b class="mi">männlich unbelebt</b> · <b class="f">weiblich</b> · <b class="n">Neutrum</b></p><p>* = e-Verb mit Stammwechsel; unterstrichenes <u>e</u> = bewegliches e. Perfektive Formen haben Zukunftsbedeutung. l-Form maskulin Singular. — = kein eindeutiger Partner oder kein üblicher Imperativ. Beispiele und Grammatik sind redaktionelle Ergänzungen.</p></div>
+<div id="wlSheet"><h1 id="wlTitle" tabindex="-1"></h1><p id="wlDate"></p><p id="wlInfo"></p><div id="wlKey"><p><b class="ma">männlich belebt</b> · <b class="mi">männlich unbelebt</b> · <b class="f">weiblich</b> · <b class="n">Neutrum</b></p><p>* = e-Verb mit Stammwechsel; unterstrichenes <u>e</u> = bewegliches e. Perfektive Formen haben Zukunftsbedeutung. l-Form maskulin Singular. — = kein eindeutiger Partner oder kein üblicher Imperativ. Beispiele und Grammatik sind redaktionelle Ergänzungen. Rot = 5 Punkte · Gelb = 1 Punkt · Grün und Blau = 0 Punkte. Je Farbe beginnt der Faktor bei 1 und steigt bei jeder Wiederholung um 0,5, auch nach Farbwechseln. Die gewichtete Summe wird durch die Anzahl der farbigen Punkte geteilt.</p></div>
 <table><thead><tr><th>Tschechisch</th><th>Deutsch</th></tr></thead></table>
 <p id="wlEmpty" hidden>Keine passenden Karten. Bitte ändere die Auswahl oder die Filter im Trainer.</p></div>
 </div>
@@ -285,6 +289,26 @@ function source(x){
  const month=m&&'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ').indexOf(m[2])+1;
  return 'Unterricht '+(month?m[1]+'.'+String(month).padStart(2,'0')+'.20'+m[3]:x.lesson);
 }
+function printEntry(card){
+ const p=pointState(card),marks=p.points||[];
+ const palette={green:'#16803c',yellow:'#f4c430',red:'#c92e39',blue:'#1767db',empty:'#aeb9c4'};
+ const dots=Array.from({length:Math.max(p.capacity||10,marks.length)},(_,i)=>
+ Object.hasOwn(palette,marks[i])?marks[i]:'empty');
+ if(p.blue)dots.push('blue');
+ const weights={red:5,yellow:1,green:0,blue:0};
+ const seen={red:0,yellow:0,green:0,blue:0};
+ let count=0,total=0;
+ for(const color of dots){
+  if(color==='empty')continue;
+  total+=weights[color]*(1+seen[color]*0.5);
+  seen[color]++;
+  count++;
+ }
+ const score=count?total/count:0;
+ const display=score.toLocaleString('de-DE',{maximumFractionDigits:1});
+ const history='<div class="wlHistory">'+dots.map(c=>'<i data-dot="'+c+'" data-ink="'+palette[c]+'" style="color:'+palette[c]+'"></i>').join('')+'<span>'+display+' Pkt.</span></div>';
+ return {card,score,history};
+}
 function draw(){
  const cards=rows;
  $('wlTitle').textContent='Wortliste · '+cards.length+(cards.length===1?' Vokabel':' Vokabeln');
@@ -300,17 +324,17 @@ function draw(){
  return '<strong'+cls+'>'+word+'</strong>'+(n?' <span'+cls+'>('+esc(n)+')</span>':'');
  };
  const pair=(a,b)=>'<tr><td lang="cs">'+a+'</td><td>'+b+'</td></tr>';
- table.insertAdjacentHTML('beforeend',cards.map(x=>{
+ table.insertAdjacentHTML('beforeend',cards.map(({card:x,history})=>{
  const note=[names[x.t],x.k||governedCases(x).join(', ')].filter(Boolean).join(' · ');
- return '<tbody>'+pair(head(x.w,note,x.t),head(x.d,source(x)))+
+ return '<tbody>'+pair(head(x.w,note,x.t),head(x.d,source(x))+history)+
  visibleExamples(x).map(e=>pair('<em>'+esc(plain(e.cz))+'</em>','<em>'+esc(e.de)+'</em>')).join('')+'</tbody>';
  }).join(''));
 }
 $('wlOpen').onclick=()=>{
  y=scrollY;
  const sources=[...$('lessons').querySelectorAll('input:checked')].map(e=>e.value);
- rows=deck.slice()
- .sort((a,b)=>plain(a.w).localeCompare(plain(b.w),'cs'));
+ rows=deck.map(printEntry)
+ .sort((a,b)=>b.score-a.score||plain(a.card.w).localeCompare(plain(b.card.w),'cs'));
  labels=['pointsFilter','filter','nounDecl','adjDecl','vg','caseFilter'].filter(id=>$(id).value!=='all').map(id=>$(id).selectedOptions[0].dataset.label||$(id).selectedOptions[0].textContent);
  if(sources.length!==$('lessons').querySelectorAll('input').length)labels.push(sources.map(lesson=>source({lesson})).join(', ')||'Keine Quelle ausgewählt');
  draw();document.head.append(page);document.body.classList.add('wlActive');view.hidden=false;
@@ -980,6 +1004,19 @@ by('wlPdf').onclick=()=>{
  function cell(td){
  const result=[];let x=0,h=0;
  for(const el of td.children){
+ if(el.classList.contains('wlHistory')){
+ x=0;h+=14;
+ for(const d of el.querySelectorAll('i')){
+ if(x+9>width){x=0;h+=14}
+ result.push({circle:d.dataset.ink,empty:d.dataset.dot==='empty',x,h});
+ x+=9;
+ }
+ font('bold',9.4);
+ const text=el.textContent;
+ if(x+3+doc.getTextWidth(text)>width){x=0;h+=14}
+ result.push({text,x:x+3,h,style:'bold',size:9.4,under:[],color:navy});
+ continue;
+ }
  const tag=el.tagName,style=tag==='STRONG'?'bold':tag==='EM'?'italic':'normal',size=tag==='SPAN'?9.4:11;
  font(style,size);
  const value=el.textContent.normalize('NFC').trim();
@@ -1008,6 +1045,12 @@ by('wlPdf').onclick=()=>{
  if(y+total>800) {doc.addPage();header()}
  for(const r of rows){
  r.forEach((c,j)=>c.result.forEach(t=>{
+ if(t.circle){
+ 
+ doc.setDrawColor(t.circle).setFillColor(t.circle).setLineWidth(.65)
+ .circle((j?col:left)+t.x+3.4,y+t.h-3.5,3.3,t.empty?'S':'F');
+ return;
+ }
  font(t.style,t.size);
  const origin=(j?col:left)+t.x,color=t.color||(t.style==='normal'?grey:ink);
  draw(t.text,origin,y+t.h,color);
