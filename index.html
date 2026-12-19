@@ -834,25 +834,26 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
 
 ;(()=>{
 const by=id=>document.getElementById(id);
-// Build explicit A4 pages so Safari need not repeat a table header.
-function clearPages(){
+// Measure once per list, outside the print dialog. Keep the result detached
+// so it cannot change the HTML export, PDF export or screen reader output.
+let cache=null,frame=0;
+function detach(){
  const sheet=by('wlSheet');
  sheet.classList.remove('wlPaged');
- sheet.querySelector('.wlPrintPages')?.remove();
+ cache?.remove();
 }
-function preparePages(){
- if(by('wlView').hidden)return;
- clearPages();
+function reset(){
+ cancelAnimationFrame(frame);
+ detach();cache=null;
+}
+function build(){
+ if(cache || by('wlView').hidden)return;
  const sheet=by('wlSheet'),src=sheet.querySelector('table');
  if(!src.tBodies.length)return;
  const pages=document.createElement('div');
- pages.className='wlPrintPages';sheet.append(pages);
- const table=src.cloneNode(true);
- pages.append(table);
- const bodies=Array.from(table.tBodies);
- const heights=bodies.map(b=>b.getBoundingClientRect().height);
- for(const body of bodies)body.remove();
- table.remove();
+ pages.className='wlPrintPages';
+ const measure=src.cloneNode(true);
+ const bodies=Array.from(measure.tBodies);
  function page(first){
  const box=document.createElement('div');
  box.className='wlPrintPage';
@@ -860,19 +861,48 @@ function preparePages(){
  const part=by('wl'+item).cloneNode(true);
  part.removeAttribute('id');part.className='wlPage'+item;box.append(part);
  }
- const grid=table.cloneNode(true);
- box.append(grid);pages.append(box);
- return {grid,space:262*96/25.4-box.getBoundingClientRect().height};
+ const grid=src.cloneNode(false);
+ grid.append(src.tHead.cloneNode(true));box.append(grid);
+ return box;
  }
- let current=page(true);
- bodies.forEach((b,i)=>{
- if(heights[i]>current.space && current.grid.tBodies.length)current=page(false);
- current.grid.append(b);current.space-=heights[i];
+ const first=page(true),next=page(false);
+ pages.append(first,next,measure);
+ sheet.append(pages);
+ let heights,firstSpace,nextSpace;
+ try{
+ const max=262*96/25.4;
+ firstSpace=max-first.getBoundingClientRect().height;
+ nextSpace=max-next.getBoundingClientRect().height;
+ heights=bodies.map(b=>b.getBoundingClientRect().height);
+ }finally{pages.remove()}
+ next.remove();measure.remove();
+ let grid=first.lastElementChild,space=firstSpace;
+ bodies.forEach((body,i)=>{
+ if(heights[i]>space && grid.lastElementChild.tagName==='TBODY'){
+ const box=next.cloneNode(true);pages.append(box);
+ grid=box.lastElementChild;space=nextSpace;
+ }
+ grid.append(body);space-=heights[i];
  });
- sheet.classList.add('wlPaged');
+ cache=pages;
 }
-window.addEventListener('beforeprint',preparePages);
-window.addEventListener('afterprint',clearPages);
+function schedule(){
+ reset();
+ if(!by('wlView').hidden)frame=requestAnimationFrame(()=>{
+ frame=requestAnimationFrame(build);
+ });
+}
+new MutationObserver(schedule).observe(by('wlView'),{attributes:true,attributeFilter:['hidden']});
+schedule();
+window.addEventListener('beforeprint',()=>{
+ if(by('wlView').hidden)return;
+ build();
+ if(cache){
+ const sheet=by('wlSheet');
+ sheet.append(cache);sheet.classList.add('wlPaged');
+ }
+});
+window.addEventListener('afterprint',detach);
 by('wlPdf').onclick=()=>{
  try{
  const doc=new window.jspdf.jsPDF({unit:'pt',format:'a4',compress:true,putOnlyUsedFonts:true});
