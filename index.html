@@ -911,7 +911,7 @@ view.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open)$('wlBack'
  async function fileFor(item){
   const stem=item.lang==='cs'?premiumAudioFiles[item.text]:null;
   const hash=stem||Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(item.text))),b=>b.toString(16).padStart(2,'0')).join('');
-  return new URL('./'+(item.lang==='cs'?'audio':'audio-de')+'/'+hash+'.m4a',location.href).href;
+  return new URL('./'+(item.lang==='cs'?'audio':'audio-de-yannick')+'/'+hash+'.m4a',location.href).href;
  }
  function statusLine(){sayState('Vokabel '+(position+1)+' / '+plan.length+(mode==='direct'?' · '+(plan[position]?.[part]?.text||''):' · Audiospur'))}
  function directFail(token,m){if(token===generation&&mode==='direct')stopListAudio(m)}
