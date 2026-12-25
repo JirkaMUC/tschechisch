@@ -834,7 +834,7 @@ body.wlActive>:not(#wlView),#wlView nav{display:none!important}
 <section class="wlAudioBar" aria-label="Wortliste vorlesen">
 <div class="wlControls"><button type="button" id="wlDirect">▶ Vorlesen</button><label><input id="wlLoop" type="checkbox" checked> Loop</label><label><input id="wlCzechOnly" type="checkbox"> Nur Tschechisch (Loop)</label></div>
 <div class="wlControls"><button type="button" id="wlPrev" aria-label="Vorherige Vokabel">⏮</button><button type="button" id="wlPause">Pause</button><button type="button" id="wlStop">Stopp</button><button type="button" id="wlNext" aria-label="Nächste Vokabel">⏭</button></div>
-<audio id="wlAudioPlayer" controls preload="auto" hidden></audio><button type="button" id="wlAudioSave" hidden>Audiospur speichern (WAV)</button>
+<audio id="wlAudioPlayer" controls preload="auto" hidden></audio><button type="button" id="wlAudioSave" hidden>Audiospur speichern</button>
 <small id="wlAudioState" role="status">Bereit. Für längere Fahrten die Audiospur vor Abfahrt vorbereiten.</small>
 </section>
 <div id="wlSheet"><h1 id="wlTitle" tabindex="-1"></h1><p id="wlDate"></p><p id="wlInfo"></p><div id="wlKey"><p><b class="ma">männlich belebt</b> · <b class="mi">männlich unbelebt</b> · <b class="f">weiblich</b> · <b class="n">Neutrum</b></p><p>* = e-Verb mit Stammwechsel; unterstrichenes <u>e</u> = bewegliches e. Perfektive Formen haben Zukunftsbedeutung. l-Form maskulin Singular. — = kein eindeutiger Partner oder kein üblicher Imperativ. Beispiele und Grammatik sind redaktionelle Ergänzungen. Rot = 5 Punkte · Gelb = 1 Punkt · Grün und Blau = 0 Punkte. Je Farbe beginnt der Faktor bei 1 und steigt bei jeder Wiederholung um 0,5, auch nach Farbwechseln. Die gewichtete Summe wird durch die Anzahl der farbigen Punkte geteilt.</p></div>
@@ -942,11 +942,47 @@ $('wlBack').onclick=()=>{
 };
 view.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open)$('wlBack').click()});
 
- // A single continuous media track gives both modes identical recordings and reliable timing.
- const player=$('wlAudioPlayer'),saveTrack=$('wlAudioSave'),state=$('wlAudioState'),loop=$('wlLoop');
- let generation=0,mode='idle',paused=false,position=0,plan=[],trackUrl=null,starts=[],controller=null;
+// Lossless remux of the trainer's AAC-LC recordings (22,050 Hz, mono).
+const FAST_RATE=22050,FAST_FRAME=1024,FAST_SILENCE=new Uint8Array([0x00,0xd0,0x40,0x07]);
+function mp4Boxes(b,start=0,end=b.byteLength){const d=new DataView(b.buffer,b.byteOffset,b.byteLength),out=[];let p=start;while(p+8<=end){let n=d.getUint32(p),h=8;const type=String.fromCharCode(...b.subarray(p+4,p+8));if(n===1){if(p+16>end)throw Error('MP4 header');n=d.getUint32(p+8)*4294967296+d.getUint32(p+12);h=16}else if(n===0)n=end-p;if(!Number.isSafeInteger(n)||n<h||p+n>end)throw Error('MP4 box');out.push({type,start:p,data:p+h,end:p+n});p+=n}return out}
+function mp4Find(b,parent,type){const x=mp4Boxes(b,parent.data,parent.end).find(x=>x.type===type);if(!x)throw Error('Audioformat: '+type);return x}
+function extractAAC(buffer){
+ const b=new Uint8Array(buffer),d=new DataView(buffer),root={data:0,end:b.length};let st=mp4Find(b,root,'moov');st=mp4Find(b,st,'trak');st=mp4Find(b,st,'mdia');const md=mp4Find(b,st,'mdhd');if(b[md.data]!==0||d.getUint32(md.data+12)!==FAST_RATE)throw Error('Abweichende Abtastrate');st=mp4Find(b,mp4Find(b,st,'minf'),'stbl');
+ const sd=mp4Find(b,st,'stsd'),sz=mp4Find(b,st,'stsz'),sc=mp4Find(b,st,'stsc'),ts=mp4Find(b,st,'stts');const co=mp4Find(b,st,'stco');
+ const entry=mp4Boxes(b,sd.data+8,sd.end)[0];if(!entry||entry.type!=='mp4a'||d.getUint32(sd.data+4)!==1)throw Error('Abweichendes AAC-Format');
+ const es=mp4Boxes(b,entry.data+28,entry.end).find(x=>x.type==='esds');if(!es)throw Error('AAC-Konfiguration fehlt');let lc=false;for(let p=es.data+4;p+3<es.end;p++){if(b[p]===5){let q=p+1,len=0;for(let j=0;j<4&&q<es.end;j++){let v=b[q++];len=(len<<7)|(v&127);if(!(v&128))break}if(len===2&&b[q]===0x13&&b[q+1]===0x88){lc=true;break}}}if(!lc)throw Error('Abweichende AAC-Konfiguration');
+ const length=d.getUint32(sz.data+8),fixed=d.getUint32(sz.data+4),sizes=[];if(!length||length>100000||(!fixed&&sz.data+12+length*4>sz.end))throw Error('AAC sample table');for(let i=0;i<length;i++)sizes.push(fixed||d.getUint32(sz.data+12+4*i));
+ if(d.getUint32(ts.data+4)!==1||d.getUint32(ts.data+8)!==length||d.getUint32(ts.data+12)!==FAST_FRAME)throw Error('AAC sample duration');
+ const nco=d.getUint32(co.data+4),nsc=d.getUint32(sc.data+4),frames=[];let k=0,rule=0;
+ if(!nco||!nsc||co.data+8+4*nco>co.end||sc.data+8+12*nsc>sc.end)throw Error('AAC chunk table');
+ const media=mp4Boxes(b).filter(x=>x.type==='mdat');
+ for(let j=1;j<=nco;j++){while(rule+1<nsc&&d.getUint32(sc.data+8+12*(rule+1))<=j)rule++;const nr=d.getUint32(sc.data+12+12*rule),desc=d.getUint32(sc.data+16+12*rule);let off=d.getUint32(co.data+4+4*j);if(desc!==1||nr>length-k)throw Error('AAC chunk mapping');for(let i=0;i<nr;i++){let size=sizes[k++];if(!size||!media.some(m=>off>=m.data&&off+size<=m.end))throw Error('AAC frame outside media data');frames.push(b.subarray(off,off+size));off+=size}}
+ if(k!==length)throw Error('AAC frame count');return {frames,stsd:b.subarray(sd.start,sd.end)};
+}
+const mp4U32=(...values)=>{let b=new Uint8Array(4*values.length),d=new DataView(b.buffer);values.forEach((v,i)=>d.setUint32(4*i,v));return b};
+const mp4Text=s=>new TextEncoder().encode(s);
+function mp4Join(...parts){let size=parts.reduce((n,b)=>n+b.byteLength,0),b=new Uint8Array(size),p=0;for(const x of parts){b.set(x,p);p+=x.byteLength}return b}
+function mp4Box(type,...parts){return mp4Join(mp4U32(8+parts.reduce((n,b)=>n+b.byteLength,0)),mp4Text(type),...parts)}
+const mp4Zeros=n=>new Uint8Array(n),MP4_MATRIX=mp4U32(0x10000,0,0,0,0x10000,0,0,0,0x40000000);
+function muxAAC(frames,stsd,blocks=null){
+ const count=frames.length,duration=count*FAST_FRAME,bytes=frames.reduce((n,a)=>n+a.byteLength,0);
+ if(!count||duration>0xffffffff||bytes>0xffffffff-8)throw Error('Audiospur zu groß');
+ const ftyp=mp4Box('ftyp',mp4Text('M4A '),mp4U32(0),mp4Text('M4A isommp42'));
+ const mvhd=mp4Box('mvhd',mp4U32(0,0,0,FAST_RATE,duration,0x10000,0x01000000),mp4Zeros(8),MP4_MATRIX,mp4Zeros(24),mp4U32(2));
+ const tkhd=mp4Box('tkhd',mp4U32(7,0,0,1,0,duration),mp4Zeros(8),mp4U32(0,0x01000000),MP4_MATRIX,mp4U32(0,0));
+ const mdhd=mp4Box('mdhd',mp4U32(0,0,0,FAST_RATE,duration,0x55c40000));
+ const hdlr=mp4Box('hdlr',mp4U32(0,0),mp4Text('soun'),mp4Zeros(12),mp4Text('SoundHandler\0'));
+ const smhd=mp4Box('smhd',mp4U32(0,0));const dinf=mp4Box('dinf',mp4Box('dref',mp4U32(0,1),mp4Box('url ',mp4U32(1))));
+ const stts=mp4Box('stts',mp4U32(0,1,count,FAST_FRAME));const stsc=mp4Box('stsc',mp4U32(0,1,1,count,1));
+ const sizes=new Uint8Array(count*4),d=new DataView(sizes.buffer);frames.forEach((f,i)=>d.setUint32(i*4,f.length));const stsz=mp4Box('stsz',mp4U32(0,0,count),sizes);
+ const moovAt=offset=>mp4Box('moov',mvhd,mp4Box('trak',tkhd,mp4Box('mdia',mdhd,hdlr,mp4Box('minf',smhd,dinf,mp4Box('stbl',stsd,stts,stsc,stsz,mp4Box('stco',mp4U32(0,1,offset)))))));
+ const moov=moovAt(ftyp.length+moovAt(0).length+8);return new Blob([ftyp,moov,mp4U32(bytes+8),mp4Text('mdat'),...(blocks||frames)],{type:'audio/mp4'});
+}
+ // First play a few cards, then switch to a complete continuous media file for background playback.
+ const player=$('wlAudioPlayer'),saveTrack=$('wlAudioSave'),state=$('wlAudioState'),loop=$('wlLoop'),czechOnly=$('wlCzechOnly');
+ let generation=0,mode='idle',paused=false,position=0,plan=[],controller=null,previousLoop=loop.checked;
+ let cardJobs=[],cardData=[],clipJobs=new Map(),fullTrack=null,active=null,activeURL=null,saveURL=null,loadingTrack=false,backgroundDone=0,backgroundError='',decoder=null,cachePromise=null,pendingSeek=null;
  const sayState=t=>state.textContent=t;
- const czechOnly=$('wlCzechOnly');let previousLoop=loop.checked;
  const speechItems=(x,leftLang=$('wlSort').value,onlyCzech=czechOnly.checked)=>{
   if(onlyCzech)return [{lang:'cs',text:x.w},...visibleExamples(x).map(e=>({lang:'cs',text:e.cz}))].map(a=>({...a,text:plain(a.text).trim()})).filter(a=>a.text);
   const pair=(de,cz)=>leftLang==='de'?[{lang:'de',text:de},{lang:'cs',text:cz}]:[{lang:'cs',text:cz},{lang:'de',text:de}];
@@ -954,76 +990,57 @@ view.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open)$('wlBack'
  };
  const makePlan=()=>rows.map(({card})=>speechItems(card));
  function updateAudioControls(){
-  const n=rows?.length||0;
-  $('wlDirect').disabled=!n||mode==='prepare';
-  $('wlPrev').disabled=$('wlNext').disabled=$('wlPause').disabled=mode!=='track';
+  const n=rows?.length||0;$('wlDirect').disabled=!n||mode==='prepare';
+  $('wlPrev').disabled=$('wlNext').disabled=$('wlPause').disabled=mode!=='track'||loadingTrack;
   $('wlStop').disabled=mode==='idle';$('wlStop').textContent=mode==='prepare'?'Abbrechen':'Stopp';
-  $('wlPause').textContent=paused?'Fortsetzen':'Pause';saveTrack.hidden=mode!=='track';
+  $('wlPause').textContent=paused?'Fortsetzen':'Pause';saveTrack.hidden=!(mode==='track'&&fullTrack);
  }
  function interruptForCardSpeech(){if(mode==='track')player.pause();else if(mode==='prepare')stopListAudio()}
- function sessionControls(active){
-  if(!navigator.mediaSession)return;
-  try{
-   navigator.mediaSession.metadata=active&&window.MediaMetadata?new MediaMetadata({title:'Tschechisch – Wortliste',artist:'Zuzana & Viktor'}):null;
-   for(const [name,fn] of Object.entries({play:()=>player.play().catch(()=>{}),pause:()=>player.pause(),previoustrack:()=>jump(-1),nexttrack:()=>jump(1),stop:()=>stopListAudio()})){try{navigator.mediaSession.setActionHandler(name,active?fn:null)}catch{}}
-  }catch{}
- }
+ function sessionControls(on){if(!navigator.mediaSession)return;try{navigator.mediaSession.metadata=on&&window.MediaMetadata?new MediaMetadata({title:'Tschechisch – Wortliste',artist:czechOnly.checked?'Zuzana':'Zuzana & Viktor'}):null;for(const [name,fn] of Object.entries({play:()=>player.play().catch(()=>{}),pause:()=>player.pause(),previoustrack:()=>jump(-1),nexttrack:()=>jump(1),stop:()=>stopListAudio()})){try{navigator.mediaSession.setActionHandler(name,on?fn:null)}catch{}}}catch{}}
  function stopListAudio(message='Bereit.'){
-  generation++;sessionControls(false);controller?.abort();controller=null;audioListPreparing=false;scheduleOfflineAudio(1000);mode='idle';player.pause();player.removeAttribute('src');player.load();player.hidden=true;
-  if(trackUrl){URL.revokeObjectURL(trackUrl);trackUrl=null}
-  paused=false;position=0;starts=[];plan=[];sayState(message);updateAudioControls();
+  generation++;sessionControls(false);controller?.abort();controller=null;mode='idle';loadingTrack=false;pendingSeek=null;player.pause();player.removeAttribute('src');player.load();player.hidden=true;
+  if(activeURL)URL.revokeObjectURL(activeURL);if(saveURL&&saveURL!==activeURL)URL.revokeObjectURL(saveURL);
+  activeURL=saveURL=null;active=fullTrack=null;paused=false;position=0;plan=[];cardJobs=[];cardData=[];clipJobs=new Map();backgroundDone=0;backgroundError='';decoder=null;cachePromise=null;audioListPreparing=false;scheduleOfflineAudio(1000);sayState(message);updateAudioControls();
  }
- function statusLine(){sayState('Vokabel '+(position+1)+' / '+plan.length+' · '+(player.loop?'Loop':'Einmal'))}
- function trackPosition(){let t=player.currentTime,i=0;while(i+1<starts.length&&starts[i+1]<=t)i++;position=i;return i}
- function jump(n){if(mode!=='track'||!starts.length)return;const i=trackPosition()+n,next=player.loop?(i+starts.length)%starts.length:Math.max(0,Math.min(starts.length-1,i));player.currentTime=starts[next];trackPosition();statusLine()}
- $('wlPrev').onclick=()=>jump(-1);$('wlNext').onclick=()=>jump(1);
- $('wlPause').onclick=()=>{if(mode==='track'){if(player.paused)player.play().catch(e=>sayState(e.message));else player.pause()}};
- $('wlStop').onclick=()=>stopListAudio();loop.onchange=()=>{player.loop=loop.checked;if(mode==='track')statusLine()};
+ function trackPosition(){if(!active)return position;let t=player.currentTime,i=0;while(i+1<active.starts.length&&active.starts[i+1]<=t)i++;position=active.start+i;return position}
+ function statusLine(){if(mode!=='track')return;const detail=active?.complete?' · Hintergrund bereit':backgroundError?' · Hintergrundspur momentan nicht verfügbar':' · Hintergrundspur '+backgroundDone+' / '+plan.length; sayState('Vokabel '+(position+1)+' / '+plan.length+' · '+((czechOnly.checked||loop.checked)?'Loop':'Einmal')+detail)}
+ async function getClip(item,token){const key=item.lang+'\0'+item.text;if(clipJobs.has(key))return clipJobs.get(key);const jobs=clipJobs;const job=(async()=>{const url=await recordedAudioPath(item.lang,item.text);if(token!==generation)throw Error('Abgebrochen');const cache=await cachePromise;let r=cache&&await cache.match(url);if(!r)r=await recordedAudioResponse(url,controller?.signal);const buffer=await r.arrayBuffer();if(token!==generation)throw Error('Abgebrochen');let aac=null;try{aac=extractAAC(buffer)}catch{}return {buffer,aac}})();jobs.set(key,job);job.catch(()=>jobs.delete(key));return job}
+ function ensureCard(i,token){if(cardJobs[i])return cardJobs[i];const target=cardData;const p=Promise.all(plan[i].map(item=>getClip(item,token).catch(e=>{throw Error((item.lang==='de'?'Viktor':'Zuzana')+' – '+item.text+' · '+e.message)}))).then(clips=>{if(token!==generation)throw Error('Abgebrochen');const c={clips,frames:null,block:null,pcm:null};if(clips.every(x=>x.aac)){c.frames=[];for(const {aac} of clips)c.frames.push(...aac.frames,...Array(22).fill(FAST_SILENCE));c.block=mp4Join(...c.frames);c.stsd=clips[0].aac.stsd}target[i]=c;backgroundDone++;return c});cardJobs[i]=p;p.catch(()=>{});return p}
+ const PCM_RATE=16000;
+ function waveHeader(samples){let b=new ArrayBuffer(44),d=new DataView(b),str=(at,s)=>[...s].forEach((c,j)=>d.setUint8(at+j,c.charCodeAt(0)));str(0,'RIFF');d.setUint32(4,36+samples*2,true);str(8,'WAVE');str(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,PCM_RATE,true);d.setUint32(28,PCM_RATE*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);str(36,'data');d.setUint32(40,samples*2,true);return b}
+ function pcm16(audio){let n=Math.max(1,Math.round(audio.length*PCM_RATE/audio.sampleRate)),b=new ArrayBuffer(n*2),d=new DataView(b),cs=Array.from({length:audio.numberOfChannels},(_,j)=>audio.getChannelData(j));for(let i=0;i<n;i++){let p=i*audio.sampleRate/PCM_RATE,k=Math.min(Math.floor(p),audio.length-1),j=Math.min(k+1,audio.length-1),v=cs.reduce((sum,c)=>sum+c[k]+(c[j]-c[k])*(p-k),0)/cs.length;d.setInt16(i*2,Math.round(Math.max(-1,Math.min(1,v))*32767),true)}return b}
+ async function pcmCard(c,token){if(c.pcm)return c.pcm;const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC)throw Error('Audioformat wird nicht unterstützt');decoder??=new AC(1,1,PCM_RATE);const silence=new ArrayBuffer(PCM_RATE*2),parts=[];let samples=0;for(const clip of c.clips){if(token!==generation)throw Error('Abgebrochen');const b=pcm16(await decoder.decodeAudioData(clip.buffer.slice(0)));parts.push(b,silence);samples+=b.byteLength/2+PCM_RATE}return c.pcm={parts,samples}}
+ async function makeTrack(start,end,token){const cards=await Promise.all(Array.from({length:end-start},(_,i)=>ensureCard(start+i,token)));if(token!==generation)throw Error('Abgebrochen');let starts=[],blob,ext='m4a';
+  if(cards.every(c=>c.frames)){let frames=[],blocks=[],dur=0;for(const c of cards){starts.push(dur);frames.push(...c.frames);blocks.push(c.block);dur+=c.frames.length*FAST_FRAME/FAST_RATE}blob=muxAAC(frames,cards[0].stsd,blocks)}
+  else{ext='wav';let chunks=[],samples=0;for(const c of cards){const p=await pcmCard(c,token);starts.push(samples/PCM_RATE);samples+=p.samples;if(samples*2>240*1024*1024)throw Error('Liste zu groß für die vollständige Hintergrundspur (abweichendes Audioformat).');chunks.push(...p.parts)}blob=new Blob([waveHeader(samples),...chunks],{type:'audio/wav'})}
+  return {blob,start,end,starts,ext,complete:start===0&&end===plan.length};
+ }
+ async function playTrack(track,card,offset,token,autoplay=true){
+  if(token!==generation)return;loadingTrack=true;pendingSeek={time:Math.max(0,track.starts[card-track.start]+offset),autoplay,token};
+  const old=activeURL;active=track;position=card;activeURL=URL.createObjectURL(track.blob);player.pause();player.src=activeURL;player.loop=track.complete&&(czechOnly.checked||loop.checked);player.hidden=false;mode='track';paused=!autoplay;sessionControls(true);statusLine();updateAudioControls();if(old)URL.revokeObjectURL(old);player.load();
+ }
+ player.addEventListener('loadedmetadata',()=>{if(!pendingSeek||pendingSeek.token!==generation)return;const seek=pendingSeek;pendingSeek=null;try{player.currentTime=seek.time}catch{}loadingTrack=false;updateAudioControls();if(seek.autoplay)player.play().catch(()=>{paused=true;updateAudioControls();sayState('Audiospur bereit · auf ▶ tippen.')})});
+ async function playAt(card,token,autoplay=true,offset=0){try{if(token!==generation)return;const track=fullTrack||await makeTrack(card,Math.min(plan.length,card+(card===0?3:8)),token);if(token===generation)await playTrack(track,card,offset,token,autoplay)}catch(e){if(token===generation)stopListAudio('Wiedergabe nicht möglich: '+e.message)}}
+ async function jump(n){if(mode!=='track'||loadingTrack)return;let p=trackPosition()+n;p=(czechOnly.checked||loop.checked)?(p+plan.length)%plan.length:Math.max(0,Math.min(plan.length-1,p));if(active&&p>=active.start&&p<active.end){player.currentTime=active.starts[p-active.start];position=p;statusLine();return}await playAt(p,generation,!player.paused)}
+ $('wlPrev').onclick=()=>jump(-1);$('wlNext').onclick=()=>jump(1);$('wlPause').onclick=()=>{if(mode==='track'&&!loadingTrack){if(player.paused)player.play().catch(e=>sayState(e.message));else player.pause()}};
+ $('wlStop').onclick=()=>stopListAudio();loop.onchange=()=>{player.loop=!!active?.complete&&(czechOnly.checked||loop.checked);statusLine()};
  czechOnly.onchange=()=>{stopListAudio();if(czechOnly.checked){previousLoop=loop.checked;loop.checked=true;loop.disabled=true}else{loop.disabled=false;loop.checked=previousLoop}};
  player.addEventListener('play',()=>{if(mode==='track'){paused=false;statusLine();updateAudioControls()}});
- player.addEventListener('pause',()=>{if(mode==='track'){paused=true;updateAudioControls()}});
- player.addEventListener('timeupdate',()=>{if(mode==='track'&&!player.paused){const old=position;trackPosition();if(position!==old)statusLine()}});
- player.addEventListener('ended',()=>{if(mode==='track'){paused=true;updateAudioControls();sayState('Wiedergabe beendet. Erneut Play zum Neustart.')}});
- player.addEventListener('error',()=>{if(mode==='track')sayState('Die vorbereitete Audiospur lässt sich nicht abspielen.')});
- const hz=16000;
- function waveHeader(samples){
-  const b=new ArrayBuffer(44),d=new DataView(b),str=(at,s)=>[...s].forEach((c,j)=>d.setUint8(at+j,c.charCodeAt(0)));
-  str(0,'RIFF');d.setUint32(4,36+samples*2,true);str(8,'WAVE');str(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,hz,true);d.setUint32(28,hz*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);str(36,'data');d.setUint32(40,samples*2,true);return b
+ player.addEventListener('pause',()=>{if(mode==='track'&&!loadingTrack){paused=true;updateAudioControls()}});
+ player.addEventListener('timeupdate',()=>{if(mode!=='track'||loadingTrack||player.paused)return;const old=position;trackPosition();if(position!==old){statusLine();if(fullTrack&&!active.complete){const offset=player.currentTime-active.starts[position-active.start];void playTrack(fullTrack,position,offset,generation,true)}}});
+ player.addEventListener('ended',()=>{if(mode!=='track'||loadingTrack||!active)return;if(active.complete){paused=true;updateAudioControls();sayState('Wiedergabe beendet. Erneut Play zum Neustart.');return}const next=active.end;if(next<plan.length){sayState('Nächster Abschnitt …');void playAt(next,generation,true)}else if(czechOnly.checked||loop.checked){void playAt(0,generation,true)}else{paused=true;updateAudioControls();sayState('Wiedergabe beendet.')}});
+ player.addEventListener('error',()=>{if(mode==='track'&&activeURL){loadingTrack=false;updateAudioControls();sayState('Die Audiospur lässt sich nicht abspielen. Bitte erneut Vorlesen wählen.')}});
+ saveTrack.onclick=()=>{if(!fullTrack)return;if(!saveURL)saveURL=URL.createObjectURL(fullTrack.blob);const a=document.createElement('a');a.href=saveURL;a.download='Tschechisch_Wortliste.'+fullTrack.ext;document.body.append(a);a.click();a.remove()};
+ async function completeBackground(token){
+  let next=0;const worker=async()=>{while(token===generation&&next<plan.length){const i=next++;await ensureCard(i,token);if(mode==='track'&&i%20===0)statusLine()}};
+  try{await Promise.all(Array.from({length:4},worker));if(token!==generation)return;fullTrack=await makeTrack(0,plan.length,token);if(token!==generation)return;audioListPreparing=false;scheduleOfflineAudio(1000);if(active?.complete)fullTrack=active;updateAudioControls();statusLine();if(active&&!active.complete&&player.paused&&!loadingTrack){const p=trackPosition(),offset=player.currentTime-active.starts[p-active.start];void playTrack(fullTrack,p,offset,token,false)}}catch(e){if(token===generation){backgroundError=e.message;audioListPreparing=false;scheduleOfflineAudio(1000);statusLine()}}
  }
- function pcm(audio){
-  const n=Math.max(1,Math.round(audio.length*hz/audio.sampleRate)),b=new ArrayBuffer(n*2),d=new DataView(b),cs=Array.from({length:audio.numberOfChannels},(_,j)=>audio.getChannelData(j));
-  for(let i=0;i<n;i++){let p=i*audio.sampleRate/hz,k=Math.min(Math.floor(p),audio.length-1),j=Math.min(k+1,audio.length-1),v=cs.reduce((sum,c)=>sum+c[k]+(c[j]-c[k])*(p-k),0)/cs.length;d.setInt16(i*2,Math.round(Math.max(-1,Math.min(1,v))*32767),true)}return b
- }
- saveTrack.onclick=()=>{if(!trackUrl)return;const a=document.createElement('a');a.href=trackUrl;a.download='Tschechisch_Wortliste.wav';document.body.append(a);a.click();a.remove()};
  async function prepareList(){
-  stopListAudio();stopSpeech();plan=makePlan();if(!plan.length)return;
-  audioListPreparing=true;mode='prepare';let token=generation;controller=new AbortController();const signal=controller.signal;
-  updateAudioControls();sayState('Audiospur wird vorbereitet …');
-  try{
-   const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC)throw Error('Dieser Browser unterstützt keine Audioaufbereitung');
-   const decoder=new AC(1,1,hz),chunks=[],silence=new ArrayBuffer(hz*2);
-   let count=0,samples=0,total=plan.reduce((n,a)=>n+a.length,0);
-   for(let j=0;j<plan.length;j++){
-    starts.push(samples/hz);
-    for(const item of plan[j]){
-     if(token!==generation)return;
-     const url=await recordedAudioPath(item.lang,item.text);
-     let resp;try{resp=await recordedAudioResponse(url,signal)}catch(e){throw Error((item.lang==='de'?'Viktor':'Zuzana')+' – '+item.text+' · '+e.message)}
-     const decoded=await decoder.decodeAudioData(await resp.arrayBuffer());if(token!==generation)return;
-     const b=pcm(decoded);chunks.push(b,silence);samples+=b.byteLength/2+hz;count++;
-     if(samples*2>240*1024*1024)throw Error('Liste sehr groß. Bitte weniger Karten für eine Audiospur auswählen (max. ca. 240 MB).');
-     sayState('Vorbereitung '+count+' / '+total+' · Vokabel '+(j+1)+' / '+plan.length);
-    }
-   }
-   if(token!==generation)return;
-   trackUrl=URL.createObjectURL(new Blob([waveHeader(samples),...chunks],{type:'audio/wav'}));
-   audioListPreparing=false;scheduleOfflineAudio(1000);
-   player.src=trackUrl;player.loop=czechOnly.checked||loop.checked;player.hidden=false;mode='track';paused=true;controller=null;sessionControls(true);updateAudioControls();
-   sayState('Audiospur bereit · auf ▶ tippen. Ohne Netz abspielbar.');
-   try{await player.play()}catch{if(token===generation)sayState('Audiospur bereit · zum Abspielen auf ▶ tippen.')}
-  }catch(e){if(token===generation)stopListAudio('Vorbereitung nicht möglich: '+e.message)}
+  stopListAudio();stopSpeech();plan=makePlan();if(!plan.length)return;mode='prepare';audioListPreparing=true;controller=new AbortController();let token=generation;cachePromise=caches.open(TRAINER_AUDIO_CACHE).catch(()=>null);sayState('Erste Vokabeln werden vorbereitet …');updateAudioControls();
+  try{const first=await makeTrack(0,Math.min(3,plan.length),token);if(token!==generation)return;if(first.complete){fullTrack=first;audioListPreparing=false;scheduleOfflineAudio(1000)}await playTrack(first,0,0,token,true);if(!first.complete)void completeBackground(token)}catch(e){if(token===generation)stopListAudio('Vorbereitung nicht möglich: '+e.message)}
  }
  $('wlDirect').onclick=prepareList;
+
 
  $('wlSave').onclick=()=>{
  const copy=$('wlSheet').cloneNode(true);copy.querySelectorAll('.wlDetailLink').forEach(n=>n.remove());
