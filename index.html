@@ -832,7 +832,7 @@ body.wlActive>:not(#wlView),#wlView nav{display:none!important}
 <button type="button" id="wlPrint">Direkt drucken · A4</button><button type="button" id="wlPdf">Als PDF speichern</button><button type="button" id="wlSave">Als HTML speichern</button>
 <label>Alphabetisch <select id="wlSort" aria-label="Alphabetische Sortierung nach Punktzahl"><option value="cs">CZ</option><option value="de">DE</option></select></label></nav>
 <section class="wlAudioBar" aria-label="Wortliste vorlesen">
-<div class="wlControls"><button type="button" id="wlDirect">▶ Vorlesen</button><label><input id="wlLoop" type="checkbox" checked> Loop</label></div>
+<div class="wlControls"><button type="button" id="wlDirect">▶ Vorlesen</button><label><input id="wlLoop" type="checkbox" checked> Loop</label><label><input id="wlCzechOnly" type="checkbox"> Nur Tschechisch (Loop)</label></div>
 <div class="wlControls"><button type="button" id="wlPrev" aria-label="Vorherige Vokabel">⏮</button><button type="button" id="wlPause">Pause</button><button type="button" id="wlStop">Stopp</button><button type="button" id="wlNext" aria-label="Nächste Vokabel">⏭</button></div>
 <audio id="wlAudioPlayer" controls preload="auto" hidden></audio><button type="button" id="wlAudioSave" hidden>Audiospur speichern (WAV)</button>
 <small id="wlAudioState" role="status">Bereit. Für längere Fahrten die Audiospur vor Abfahrt vorbereiten.</small>
@@ -946,7 +946,9 @@ view.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open)$('wlBack'
  const player=$('wlAudioPlayer'),saveTrack=$('wlAudioSave'),state=$('wlAudioState'),loop=$('wlLoop');
  let generation=0,mode='idle',paused=false,position=0,plan=[],trackUrl=null,starts=[],controller=null;
  const sayState=t=>state.textContent=t;
- const speechItems=(x,leftLang=$('wlSort').value)=>{
+ const czechOnly=$('wlCzechOnly');let previousLoop=loop.checked;
+ const speechItems=(x,leftLang=$('wlSort').value,onlyCzech=czechOnly.checked)=>{
+  if(onlyCzech)return [{lang:'cs',text:x.w},...visibleExamples(x).map(e=>({lang:'cs',text:e.cz}))].map(a=>({...a,text:plain(a.text).trim()})).filter(a=>a.text);
   const pair=(de,cz)=>leftLang==='de'?[{lang:'de',text:de},{lang:'cs',text:cz}]:[{lang:'cs',text:cz},{lang:'de',text:de}];
   return [...pair(x.d,x.w),...visibleExamples(x).flatMap(e=>pair(e.de,e.cz))].map(a=>({...a,text:plain(a.text).trim()})).filter(a=>a.text);
  };
@@ -977,6 +979,7 @@ view.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open)$('wlBack'
  $('wlPrev').onclick=()=>jump(-1);$('wlNext').onclick=()=>jump(1);
  $('wlPause').onclick=()=>{if(mode==='track'){if(player.paused)player.play().catch(e=>sayState(e.message));else player.pause()}};
  $('wlStop').onclick=()=>stopListAudio();loop.onchange=()=>{player.loop=loop.checked;if(mode==='track')statusLine()};
+ czechOnly.onchange=()=>{stopListAudio();if(czechOnly.checked){previousLoop=loop.checked;loop.checked=true;loop.disabled=true}else{loop.disabled=false;loop.checked=previousLoop}};
  player.addEventListener('play',()=>{if(mode==='track'){paused=false;statusLine();updateAudioControls()}});
  player.addEventListener('pause',()=>{if(mode==='track'){paused=true;updateAudioControls()}});
  player.addEventListener('timeupdate',()=>{if(mode==='track'&&!player.paused){const old=position;trackPosition();if(position!==old)statusLine()}});
@@ -1015,7 +1018,7 @@ view.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open)$('wlBack'
    if(token!==generation)return;
    trackUrl=URL.createObjectURL(new Blob([waveHeader(samples),...chunks],{type:'audio/wav'}));
    audioListPreparing=false;scheduleOfflineAudio(1000);
-   player.src=trackUrl;player.loop=loop.checked;player.hidden=false;mode='track';paused=true;controller=null;sessionControls(true);updateAudioControls();
+   player.src=trackUrl;player.loop=czechOnly.checked||loop.checked;player.hidden=false;mode='track';paused=true;controller=null;sessionControls(true);updateAudioControls();
    sayState('Audiospur bereit · auf ▶ tippen. Ohne Netz abspielbar.');
    try{await player.play()}catch{if(token===generation)sayState('Audiospur bereit · zum Abspielen auf ▶ tippen.')}
   }catch(e){if(token===generation)stopListAudio('Vorbereitung nicht möglich: '+e.message)}
