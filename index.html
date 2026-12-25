@@ -535,8 +535,10 @@ function adjNominatives(x){
 }
 function genderNominatives(x){
  if(x.t==='adj')return adjNominatives(x);
- if(!['pron','num'].includes(x.t))return null;
  const w=plain(x.w).trim().toLocaleLowerCase('cs');
+ // The adjective in these fixed expressions agrees with the subject; the verb itself does not have nominative forms.
+ if((x.t==='v'&&w==='mít rád')||(x.t==='expr'&&w==='jsem rád, že jsem tady.'))return {forms:['rád','rád','ráda','rádo'],note:'Genusformen des Adjektivs rád im Ausdruck'};
+ if(!['pron','num'].includes(x.t))return null;
  const known={
   jeden:{forms:['jeden','jeden','jedna','jedno']},
   jedna:{forms:['jeden','jeden','jedna','jedno']},
