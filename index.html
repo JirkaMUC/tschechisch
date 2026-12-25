@@ -517,29 +517,7 @@ function cardOrigin(x){
  return 'Unterricht '+(isNaN(date.getTime())?r.lesson:date.toLocaleDateString('de-DE',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}));
  }).join(' · ');
 }
-function genderSet(x){
- const w=plain(x.w);
- if(!['adj','pron','num'].includes(x.t))return null;
- const special={
-  jeden:['jeden','jedna','jedno'],dva:['dva','dvě','dvě'],
-  rád:['rád','ráda','rádo'],hotovo:['hotov','hotova','hotovo'],
-  ten:['ten','ta','to'],to:['ten','ta','to'],tento:['tento','tato','toto'],
-  on:['on','ona','ono'],ona:['on','ona','ono'],oni:['oni','ony','ony','ona'],
-  můj:['můj','moje / má','moje / mé'],tvůj:['tvůj','tvoje / tvá','tvoje / tvé'],
-  všechen:['všechen','všechna','všechno / vše']
- };
- if(Object.prototype.hasOwnProperty.call(special,w))return special[w];
- if(w.endsWith('ý'))return [w,w.slice(0,-1)+'á',w.slice(0,-1)+'é'];
- if(x.t==='adj'&&w.endsWith('í'))return [w,w,w];
- return null;
-}
-function genderHeading(x){
- const forms=genderSet(x);
- if(!forms)return esc(x.w).replace(/\[e\]/g,'<u>e</u>');
- const kinds=forms.length===4?['ma','mi','f','n']:['mi','f','n'];
- const labels=forms.length===4?['m. belebt','m. unbelebt','f.','n.']:['m.','f.','n.'];
- return '<span class="genderRow" lang="cs">'+forms.map((v,j)=>'<span class="genderItem '+kinds[j]+'"><small lang="de">'+labels[j]+'</small><span'+(v===x.w&&['ona','to','hotovo'].includes(v)?' class="focusForm"':'')+'>'+esc(v)+'</span></span>').join('')+'</span>';
-}
+function genderSet(x){return genderNominatives(x)?.forms||null}
 function groundCardInfo(x){let out='',v=x.v||[];if(x.t==='v')out+='<p><b>'+esc(groups[vg(x)])+'</b></p>';if(x.w==='džíny')out+='<p>Nur Plural</p>';if(x.k||governedCases(x).length)out+='<p>Kasusrektion: '+esc(x.k||governedCases(x).join(', '))+'</p>';if(x.t==='v')out+='<details><summary>Aspekt und Partner</summary>'+aspectPartnerHTML(v)+'</details>';out+=conjugationHTML(x)+declHTML(x);if(x.t==='expr')out+='<details><summary>Einzelwörter des festen Ausdrucks</summary>'+analyze(x.w,x)+'</details>';return out}
 function sentenceCardInfo(x,e){return '<details><summary>Einzelwörter des Beispielsatzes</summary>'+analyze(e.cz,x)+'</details>'}
 function adjNominatives(x){
@@ -555,11 +533,48 @@ function adjNominatives(x){
  let f=adjForms({...x,w:canonical,declGroup:undefined})?.[0]?.[0];
  return f?{forms:f.map(z=>z.join(''))}:null;
 }
-function adjectiveStrip(x){
- const r=adjNominatives(x);if(!r)return '';
- return '<div class="adjNom" lang="cs" aria-label="Nominativ Singular">'+r.forms.map((f,j)=>'<span class="'+genders[j]+'"><small lang="de">'+['m. belebt','m. unbelebt','f.','n.'][j]+'</small><b>'+esc(f)+'</b></span>').join('')+(r.note?'<small class="adjNote" lang="de">'+esc(r.note)+'</small>':'')+'</div>';
+function genderNominatives(x){
+ if(x.t==='adj')return adjNominatives(x);
+ if(!['pron','num'].includes(x.t))return null;
+ const w=plain(x.w).trim().toLocaleLowerCase('cs');
+ const known={
+  jeden:{forms:['jeden','jeden','jedna','jedno']},
+  jedna:{forms:['jeden','jeden','jedna','jedno']},
+  jedno:{forms:['jeden','jeden','jedna','jedno']},
+  dva:{forms:['dva','dva','dvě','dvě'],plural:true},
+  dvě:{forms:['dva','dva','dvě','dvě'],plural:true},
+  oba:{forms:['oba','oba','obě','obě'],plural:true},
+  obě:{forms:['oba','oba','obě','obě'],plural:true},
+  ten:{forms:['ten','ten','ta','to']},
+  ta:{forms:['ten','ten','ta','to']},
+  to:{forms:['ten','ten','ta','to']},
+  tento:{forms:['tento','tento','tato','toto']},
+  tato:{forms:['tento','tento','tato','toto']},
+  toto:{forms:['tento','tento','tato','toto']},
+  on:{forms:['on','on','ona','ono']},
+  ona:{forms:['on','on','ona','ono']},
+  ono:{forms:['on','on','ona','ono']},
+  oni:{forms:['oni','ony','ony','ona'],plural:true},
+  ony:{forms:['oni','ony','ony','ona'],plural:true},
+  můj:{forms:['můj','můj','moje / má','moje / mé']},
+  tvůj:{forms:['tvůj','tvůj','tvoje / tvá','tvoje / tvé']},
+  svůj:{forms:['svůj','svůj','svoje / svá','svoje / své']},
+  všechen:{forms:['všechen','všechen','všechna','všechno / vše']}
+ };
+ if(Object.hasOwn(known,w))return known[w];
+ // Adjective-inflected pronouns and ordinal numbers use the same nominative endings.
+ const stem=w.replace(/[áé]$/,'ý');
+ const regularPronouns=new Set(['jaký','nějaký','který','některý','každý','žádný','takový','jiný','veškerý','čí','něčí','ničí','její']);
+ const ordinal=/^(?:první|druhý|třetí|čtvrtý|pátý|šestý|sedmý|osmý|devátý|desátý|jedenáctý|dvanáctý|třináctý|čtrnáctý|patnáctý|šestnáctý|sedmnáctý|osmnáctý|devatenáctý|dvacátý|třicátý|čtyřicátý|padesátý|šedesátý|sedmdesátý|osmdesátý|devadesátý|stý|tisící)$/;
+ if(x.t==='pron'&&regularPronouns.has(stem)||x.t==='num'&&ordinal.test(stem))return adjNominatives({...x,t:'adj'});
+ return null;
 }
-function render(){stopSpeech();updateCounts();updateResetCounts();aud=[];let x=activeCard();showRating(x);$('stats').textContent=deck.length?`${i+1} / ${deck.length}`:'Keine Karten';let rs=deck.map(rating),n=rs.length,w=rs.filter(r=>r.w===true).length,both=rs.filter(r=>r.w===true&&r.s===true).length;for(let [id,k] of [['word',w],['both',both]]){$(id+'Bar').max=n||1;$(id+'Bar').value=k;$(id+'Pct').textContent=(n?100*k/n:0).toLocaleString('de-DE',{maximumFractionDigits:1})+' %';$(id+'Abs').textContent=k+' / '+n} [w,both,rs.filter(r=>r.w===false).length,rs.filter(r=>r.w===false||r.s===false).length,rs.filter(r=>r.w!==true&&r.w!==false).length].forEach((v,j)=>$('metric'+j).textContent=v);$('metricBreakdown').textContent='(= '+(w-both)+' nur Grundwort + '+both+' beides)';$('flagVisual').style.flexDirection=$('direction').value==='de'?'row':'row-reverse';$('flagVisual').innerHTML=$('direction').value==='de'?flagDE+' → '+flagCZ:flagCZ+' → '+flagDE;$('flagVisual').style.flexDirection='row';if(!x){$('card').textContent=trail.length?'Keine weiteren Treffer. Mit Zurück kannst Du die letzte Karte prüfen.':'Bitte Auswahl ändern.';return}let cz=($('direction').value==='cz')!==back;let v=x.v||[],aspect=v[0]==='i'?'imperfektiv':v[0]==='p'?'perfektiv':'';let word=cz?(x.t==='adj'?esc(x.w).replace(/\[e\]/g,'<u>e</u>'):genderHeading(x)):esc(x.d);let out=(cz?worthBar(x):'')+(review?'<small>Verlauf · '+(canCorrect(x)?'Neue Bewertung ersetzt den letzten Punkt':'Ansicht außerhalb der Reihenfolge')+'</small><br>':'')+'<small>'+esc(cardOrigin(x))+'</small><span class="loopBadge" title="Alle farbigen Punkte einschließlich Blau">Loop · '+loops(x)+'</span><div class="word '+(cz?esc(x.t):'')+'">'+word+(cz?audio(x.w):'')+'</div>'+(cz?adjectiveStrip(x):'')+'<div class="tag">'+esc(cz?[tags[x.t]||'',aspect].filter(Boolean).join(' '):(['adj','adv','expr'].includes(x.t)?tags[x.t]:''))+'</div>';if(cz)out+=groundCardInfo(x);for(let e of visibleExamples(x)){out+='<div class="example"><small>'+esc(e.label||'Beispielsatz')+'</small><br>'+esc(cz?e.cz:e.de)+(cz?audio(e.cz):'')+'</div>';if(cz)out+=sentenceCardInfo(x,e)}if(x.supplement)out+='<details><summary>Weiterer Beispielsatz</summary>'+esc(cz?x.supplement.cz:x.supplement.de)+'</details>';$('card').innerHTML=out.replace('</small>','</small><div class="cardpoints">'+pointHTML(x)+'</div>');bindPoints(x);wireCard(x)}function move(n){if(review){resumeDeck();return}if(deck[i])remember(deck[i],pendingRating?.before,pendingRating?.after);pendingRating=null;if(deck.length)i=(i+n+deck.length)%deck.length;back=false;render()}$('flip').onclick=()=>{back=!back;render();if(($('direction').value==='cz')!==back&&activeCard())autoSpeak(activeCard())};$('prev').onclick=goBack;$('skip').onclick=()=>move(1);$('next').onclick=()=>evaluateCard(false,false);$('ratings').querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>evaluateCard(true,b.dataset.part==='b'));function persistRating(k,r){let old=splitMarks[k];splitMarks[k]=r;try{testStorage.setItem('cz-points-v1',JSON.stringify(splitMarks));journalCapture(snapshot());return true}catch(e){if(old===undefined)delete splitMarks[k];else splitMarks[k]=old;try{testStorage.setItem('cz-points-v1',JSON.stringify(splitMarks))}catch{}$('status').textContent='Bewertung nicht sicher gespeichert – bitte erneut versuchen oder Lernstand sichern.';return false}}
+function genderStrip(x){
+ const r=genderNominatives(x);if(!r)return '';
+ const nominative=r.plural?'Nominativ Plural':'Nominativ Singular';
+ return '<div class="adjNom" lang="cs" aria-label="'+nominative+'">'+r.forms.map((f,j)=>'<span class="'+genders[j]+'"><small lang="de">'+['m. belebt','m. unbelebt','f.','n.'][j]+'</small><b>'+esc(f)+'</b></span>').join('')+(r.plural||r.note?'<small class="adjNote" lang="de">'+esc([r.plural?'Nominativ Plural':null,r.note].filter(Boolean).join(' · '))+'</small>':'')+'</div>';
+}
+function render(){stopSpeech();updateCounts();updateResetCounts();aud=[];let x=activeCard();showRating(x);$('stats').textContent=deck.length?`${i+1} / ${deck.length}`:'Keine Karten';let rs=deck.map(rating),n=rs.length,w=rs.filter(r=>r.w===true).length,both=rs.filter(r=>r.w===true&&r.s===true).length;for(let [id,k] of [['word',w],['both',both]]){$(id+'Bar').max=n||1;$(id+'Bar').value=k;$(id+'Pct').textContent=(n?100*k/n:0).toLocaleString('de-DE',{maximumFractionDigits:1})+' %';$(id+'Abs').textContent=k+' / '+n} [w,both,rs.filter(r=>r.w===false).length,rs.filter(r=>r.w===false||r.s===false).length,rs.filter(r=>r.w!==true&&r.w!==false).length].forEach((v,j)=>$('metric'+j).textContent=v);$('metricBreakdown').textContent='(= '+(w-both)+' nur Grundwort + '+both+' beides)';$('flagVisual').style.flexDirection=$('direction').value==='de'?'row':'row-reverse';$('flagVisual').innerHTML=$('direction').value==='de'?flagDE+' → '+flagCZ:flagCZ+' → '+flagDE;$('flagVisual').style.flexDirection='row';if(!x){$('card').textContent=trail.length?'Keine weiteren Treffer. Mit Zurück kannst Du die letzte Karte prüfen.':'Bitte Auswahl ändern.';return}let cz=($('direction').value==='cz')!==back;let v=x.v||[],aspect=v[0]==='i'?'imperfektiv':v[0]==='p'?'perfektiv':'';let word=cz?esc(x.w).replace(/\[e\]/g,'<u>e</u>'):esc(x.d);let out=(cz?worthBar(x):'')+(review?'<small>Verlauf · '+(canCorrect(x)?'Neue Bewertung ersetzt den letzten Punkt':'Ansicht außerhalb der Reihenfolge')+'</small><br>':'')+'<small>'+esc(cardOrigin(x))+'</small><span class="loopBadge" title="Alle farbigen Punkte einschließlich Blau">Loop · '+loops(x)+'</span><div class="word '+(cz?esc(x.t):'')+'">'+word+(cz?audio(x.w):'')+'</div>'+(cz?genderStrip(x):'')+'<div class="tag">'+esc(cz?[tags[x.t]||'',aspect].filter(Boolean).join(' '):(['adj','adv','expr'].includes(x.t)?tags[x.t]:''))+'</div>';if(cz)out+=groundCardInfo(x);for(let e of visibleExamples(x)){out+='<div class="example"><small>'+esc(e.label||'Beispielsatz')+'</small><br>'+esc(cz?e.cz:e.de)+(cz?audio(e.cz):'')+'</div>';if(cz)out+=sentenceCardInfo(x,e)}if(x.supplement)out+='<details><summary>Weiterer Beispielsatz</summary>'+esc(cz?x.supplement.cz:x.supplement.de)+'</details>';$('card').innerHTML=out.replace('</small>','</small><div class="cardpoints">'+pointHTML(x)+'</div>');bindPoints(x);wireCard(x)}function move(n){if(review){resumeDeck();return}if(deck[i])remember(deck[i],pendingRating?.before,pendingRating?.after);pendingRating=null;if(deck.length)i=(i+n+deck.length)%deck.length;back=false;render()}$('flip').onclick=()=>{back=!back;render();if(($('direction').value==='cz')!==back&&activeCard())autoSpeak(activeCard())};$('prev').onclick=goBack;$('skip').onclick=()=>move(1);$('next').onclick=()=>evaluateCard(false,false);$('ratings').querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>evaluateCard(true,b.dataset.part==='b'));function persistRating(k,r){let old=splitMarks[k];splitMarks[k]=r;try{testStorage.setItem('cz-points-v1',JSON.stringify(splitMarks));journalCapture(snapshot());return true}catch(e){if(old===undefined)delete splitMarks[k];else splitMarks[k]=old;try{testStorage.setItem('cz-points-v1',JSON.stringify(splitMarks))}catch{}$('status').textContent='Bewertung nicht sicher gespeichert – bitte erneut versuchen oder Lernstand sichern.';return false}}
 function evaluateCard(word,sentence){let x=activeCard();if(!x)return;let old=canCorrect(x)?review.before:pointState(x);if(old.blue)return;let color=sentence?'green':word?'yellow':'red',r={...old,points:[...(old.points||[]),color],rating:{w:word,s:sentence}};let n=r.points.length;if(n-(r.start||0)>=5&&r.points.slice(-5).every(c=>c==='green'))r.blue=true;if(!r.blue&&n>=((r.capacity||10)-3))r.capacity=(r.capacity||10)+5;if(!persistRating(key(x),r))return;let reviewing=!!review;
 if(reviewing||!matches(x)||!eligibleCard(x))remember(x,old,r);else pendingRating={before:old,after:r};
 if(reviewing){resumeDeck()}else if(!matches(x)||!eligibleCard(x)){deck.splice(i,1);$('list').innerHTML=deck.map(x=>'<tr><td>'+esc(plain(x.w))+'</td><td>'+esc(x.d)+'</td><td>'+esc(groups[vg(x)]||'')+'</td></tr>').join('');if(i>=deck.length)i=0;back=false;render()}else{move(1)}writeBackup();$('status').textContent='Lokal gespeichert · '+(r.blue?'🔵 Abgeschlossen':color==='green'?'🟢 Grün':color==='yellow'?'🟡 Gelb':'🔴 Rot')}$('clearFilters').onclick=()=>{clearPicks();refresh();writeBackup()};$('shuffle').onclick=()=>{review=null;shuffleDeck();i=0;back=false;render()};$('direction').onchange=()=>{back=false;render()};$('sortD').onchange=()=>{refresh();writeBackup()};$('voice').onclick=()=>speak('Mluvím česky.');$('import').onchange=async e=>{try{let a=JSON.parse(await e.target.files[0].text());if(!Array.isArray(a)||a.some(x=>!x.w||!x.d||!x.cz||!x.de||!x.lesson))throw Error('Ungültige Karten');checkImport(a);let known=new Set(data.map(key));for(let x of a)if(!known.has(key(x))||Array.isArray(x.origins)){extra.push(x);known.add(key(x))}save('cz-extra-v3',extra);data=dedup([...base,...extra]);extra=data.filter(x=>!base.some(y=>key(y)===key(x)&&sourceKeys(y).join()===sourceKeys(x).join()));lessons();refresh();writeBackup()}catch(e){alert(e.message)}};$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='Tschechisch_Wortbestand.json';a.click()};lessons();refresh();
@@ -766,7 +781,7 @@ body.wlActive>:not(#wlView),#wlView nav{display:none!important}
   const previousAud=aud;aud=[];
   try{
    $('wlDetailTitle').textContent='Vokabelkarte · '+(e?'Beispielsatz':'Grundwort');
-   const title=e?'<div class="example" lang="cs">'+esc(e.cz)+'</div>':'<div class="word '+esc(x.t)+'" lang="cs">'+esc(x.w).replace(/\[e\]/g,'<u>e</u>')+'</div>'+adjectiveStrip(x);
+   const title=e?'<div class="example" lang="cs">'+esc(e.cz)+'</div>':'<div class="word '+esc(x.t)+'" lang="cs">'+esc(x.w).replace(/\[e\]/g,'<u>e</u>')+'</div>'+genderStrip(x);
    $('wlDetailContent').innerHTML=title+(e?'<p>'+esc(e.de)+'</p>'+sentenceCardInfo(x,e):'<div class="tag">'+esc(tags[x.t]||'')+' · '+esc(x.d)+'</div>'+groundCardInfo(x));
    $('wlDetailContent').querySelectorAll('[data-a]').forEach(n=>n.remove());
    $('wlDetailContent').querySelectorAll(':scope > details').forEach(n=>n.open=true);
@@ -808,6 +823,10 @@ function printEntry(card){
 }
 function draw(){
  const cards=rows;
+ const germanFirst=$('wlSort').value==='de';
+ const headings=table.tHead.rows[0].cells;
+ headings[0].textContent=germanFirst?'Deutsch':'Tschechisch';
+ headings[1].textContent=germanFirst?'Tschechisch':'Deutsch';
  $('wlTitle').textContent='Wortliste · '+cards.length+(cards.length===1?' Vokabel':' Vokabeln');
  $('wlDate').textContent='Erstellt am '+new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date());
  $('wlInfo').textContent=labels.filter(Boolean).join(' · ')||'Alle ausgewählten Karten';
@@ -820,7 +839,10 @@ function draw(){
  const word=type?esc(w).replace(/\[e\]/g,'<u>e</u>'):esc(w);
  return '<strong'+cls+'>'+word+'</strong>'+(n?' <span'+cls+'>('+esc(n)+')</span>':'');
  };
- const pair=(a,b)=>'<tr><td lang="cs">'+a+'</td><td>'+b+'</td></tr>';
+ const pair=(a,b)=>{
+ const cz='<td lang="cs">'+a+'</td>',de='<td lang="de">'+b+'</td>';
+ return '<tr>'+(germanFirst?de+cz:cz+de)+'</tr>';
+ };
  table.insertAdjacentHTML('beforeend',cards.map(({card:x,history},index)=>{
  const note=[names[x.t],x.k||governedCases(x).join(', ')].filter(Boolean).join(' · ');
  return '<tbody>'+pair(head(x.w,note,x.t)+detailLink(index),head(x.d,source(x))+history)+
@@ -851,7 +873,10 @@ view.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open)$('wlBack'
  const player=$('wlAudioPlayer'),saveTrack=$('wlAudioSave'),state=$('wlAudioState'),loop=$('wlLoop');
  let generation=0,mode='idle',paused=false,directAudio=null,utterance=null,delay=null,position=0,part=0,plan=[],trackUrl=null,starts=[],controller=null;
  const sayState=t=>state.textContent=t;
- const speechItems=x=>[{lang:'de',text:x.d},{lang:'cs',text:x.w},...visibleExamples(x).flatMap(e=>[{lang:'de',text:e.de},{lang:'cs',text:e.cz}])].map(a=>({...a,text:plain(a.text).trim()})).filter(a=>a.text);
+ const speechItems=(x,leftLang=$('wlSort').value)=>{
+ const pair=(de,cz)=>leftLang==='de'?[{lang:'cs',text:cz},{lang:'de',text:de}]:[{lang:'de',text:de},{lang:'cs',text:cz}];
+ return [...pair(x.d,x.w),...visibleExamples(x).flatMap(e=>pair(e.de,e.cz))].map(a=>({...a,text:plain(a.text).trim()})).filter(a=>a.text);
+ };
  const makePlan=()=>rows.map(({card})=>speechItems(card));
  function updateAudioControls(){
   const n=rows?.length||0;
@@ -1638,7 +1663,7 @@ by('wlPdf').onclick=()=>{
  y+=11;
  }
  }
- y+=8;font('bold',11);draw('Tschechisch',left,y,navy);draw('Deutsch',col,y,navy);
+ y+=8;font('bold',11);const headings=by('wlSheet').querySelector('table').tHead.rows[0].cells;draw(headings[0].textContent,left,y,navy);draw(headings[1].textContent,col,y,navy);
  line(y+6,navy);y+=21;
  }
  function cell(td){
