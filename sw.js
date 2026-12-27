@@ -1,4 +1,4 @@
-const PAGE_CACHE='cz-trainer-20261227-grammar-v1';
+const PAGE_CACHE='cz-trainer-20261227-grammar-v2';
 const OLD_PAGE_CACHE='cz-trainer-20261225-offline-viktor-v1';
 const AUDIO_CACHE='cz-trainer-recorded-audio-v1';
 const pageURL=new URL('index.html',self.registration.scope).href;
