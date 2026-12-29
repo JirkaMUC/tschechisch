@@ -1,5 +1,5 @@
-const PAGE_CACHE='cz-trainer-20261229-lexical-v1';
-const OLD_PAGE_CACHE='cz-trainer-20261227-grammar-v2';
+const PAGE_CACHE='cz-trainer-20261229-wordlist-default-v2';
+const OLD_PAGE_CACHE='cz-trainer-20261229-lexical-v1';
 const AUDIO_CACHE='cz-trainer-recorded-audio-v1';
 const pageURL=new URL('index.html',self.registration.scope).href;
 self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(PAGE_CACHE);const r=await fetch(pageURL,{cache:'reload'});if(!r.ok)throw Error('Trainer konnte nicht geladen werden');await c.put(pageURL,r);await self.skipWaiting()})())});

@@ -995,7 +995,7 @@ body.wlActive>:not(#wlView),#wlView nav{display:none!important}
 <div id="wlView" hidden>
 <nav><button id="wlBack">← Zum Trainer</button>
 <button type="button" id="wlPrint">Direkt drucken · A4</button><button type="button" id="wlPdf">Als PDF speichern</button><button type="button" id="wlSave">Als HTML speichern</button>
-<label>Alphabetisch <select id="wlSort" aria-label="Alphabetische Sortierung nach Punktzahl"><option value="cs">CZ</option><option value="de">DE</option></select></label></nav>
+<label>Alphabetisch <select id="wlSort" aria-label="Alphabetische Sortierung nach Punktzahl"><option value="cs">CZ</option><option value="de" selected>DE</option></select></label></nav>
 <section class="wlAudioBar" aria-label="Wortliste vorlesen">
 <div class="wlControls"><button type="button" id="wlDirect">▶ Vorlesen</button><label><input id="wlLoop" type="checkbox" checked> Loop</label><label><input id="wlCzechOnly" type="checkbox"> Nur Tschechisch (Loop)</label></div>
 <div class="wlControls"><button type="button" id="wlPrev" aria-label="Vorherige Vokabel">⏮</button><button type="button" id="wlPause">Pause</button><button type="button" id="wlStop">Stopp</button><button type="button" id="wlNext" aria-label="Nächste Vokabel">⏭</button></div>
@@ -1093,6 +1093,8 @@ function draw(){
  const sortRows=()=>rows.sort((a,b)=>b.score-a.score||($('wlSort').value==='de'?a.card.d.localeCompare(b.card.d,'de')||plain(a.card.w).localeCompare(plain(b.card.w),'cs'):plain(a.card.w).localeCompare(plain(b.card.w),'cs')||a.card.d.localeCompare(b.card.d,'de')));
  $('wlSort').onchange=()=>{stopListAudio();sortRows();draw()};
  $('wlOpen').onclick=()=>{
+ // A new word list always starts in German-first, bilingual continuous playback mode.
+ $('wlSort').value='de';czechOnly.checked=false;loop.checked=true;loop.disabled=false;previousLoop=true;
  y=scrollY;
  const sources=[...$('lessons').querySelectorAll('input:checked')].map(e=>e.value);
  rows=deck.map(printEntry);sortRows();
