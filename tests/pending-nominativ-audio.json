@@ -1,0 +1,992 @@
+[
+  {
+    "lang": "cs",
+    "text": "Dědeček je doma.",
+    "path": "audio/60bb81378cc120a10ef9a63710ed1e91729e4f79db5740db5528a406e7e820b4.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Großvater ist zu Hause.",
+    "path": "audio-de-viktor/0c483336b595e4e1628bc854af0fd5500972e68a69ef0519e6a5f2a98942d3a8.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je divadlo?",
+    "path": "audio/6279e4a92391ba15f3a8c7e35441491162ee4bce17aa402f9bbc36d853098706.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist das Theater?",
+    "path": "audio-de-viktor/932af94fa2b6a8d5e3d978b7f06adf627abdb86aaefd6c13688fb3170845c394.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je mapa?",
+    "path": "audio/6a58873176e1808b4e08fa96ede66b7e8e359c88b7188712b36407c66c1ae325.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist die Karte?",
+    "path": "audio-de-viktor/a1857c255e1d57a9c98f92de20af47c0a907b3c6b3d7f74a9f7f70d61ac57ddb.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je to město?",
+    "path": "audio/ea078f09e07743e5c54d8a3800eb42fda4f1e7c4ef5e3d07e2dde17072e0a7df.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist diese Stadt?",
+    "path": "audio-de-viktor/475d6adfaf55120cfa5ec80554cbbdebd282400115fd5e7def05509591358b57.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ještě minuta, prosím.",
+    "path": "audio/813eaea062664535a896a8e1d914883dbb2e9f42136531d15ecf005b2d78501b.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Noch eine Minute, bitte.",
+    "path": "audio-de-viktor/8c2feb257b169d1eeb8839aba3b8428a0d810870482d7061af48370b7e6caf01.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je nemocnice?",
+    "path": "audio/3daabfa06e5a06f8bfae6a8cc3ef8adcf5b2ef17434d355292046e22f7d3c6e4.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist das Krankenhaus?",
+    "path": "audio-de-viktor/5ca4c6ea3f38ed5ded33ca217d347edd32c30ce65d636b2ebc92454dc518e5d0.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je stanice?",
+    "path": "audio/f0461944a8971e5006a6ca55cd75f83260b671f1307419cdf0375b1bf8345fba.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist die Station?",
+    "path": "audio-de-viktor/3a32a2f3dd077e3c05e292fa6afc89b5cb55d4e0b97eba8eedfc3c3e3677bafe.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ukazuju obrázek.",
+    "path": "audio/608c139d7a0d75dd31c234db4aebcca361c2e4072ce594fb4eaf15c3181f0e1c.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Ich zeige das Bild.",
+    "path": "audio-de-viktor/0b756152e432a364070b5bb30a803a2b90fd8f5fc1e2ceaff15a97e8584859e2.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Sie zeigen die Karte. (Plural)",
+    "path": "audio-de-viktor/2c4ef64b91904b0724f76ceaf969dbe84b0564326226c08930a7025014cff1c2.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ukazuji obrázek.",
+    "path": "audio/2898a4727b9c66e2a1d11193bd6b4cdd8be6a8f0640327de65fde9ca8ffaad81.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je zastávka?",
+    "path": "audio/db5b1865ea31ecc245ac24a3b96a7a35a0edad11971fb5a420e81deaea10a6c6.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist die Haltestelle?",
+    "path": "audio-de-viktor/a79af4a196daee996e324beecdccb5c76b83de9e2ac173c5f8d23a706aa1646f.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je áčko?",
+    "path": "audio/5f19b65163dc9e5798557d523aaa46eba3a26e6d7ca7246e491fe4d1a95387c5.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist die Linie A?",
+    "path": "audio-de-viktor/5c9a89ca6b77e9f1f55f4aa3b5c91e712f6afba70091ee9065afa80a140fdeb5.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je jednička?",
+    "path": "audio/37033a920d4532a89b6b395d1378781c47fcc2b636723c342c5dbc7d82c39cc4.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist die Linie 1?",
+    "path": "audio-de-viktor/e862edfeb01d24f214c9348918ff04548f251ed220b9fb19564db524a24b6e12.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je kancelář?",
+    "path": "audio/40a6ba53ca0cd5a38081b0e797903265a2749dee63fc0610b6db0afd804fec03.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist das Büro?",
+    "path": "audio-de-viktor/5e760b2c94761bfb70924699123e230233b9dfe04063076d69dcb5d70a59583a.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je kavárna?",
+    "path": "audio/aeefaede2d018444add987c1b60376bdc985230d0d7bc98d62fb919b464142e7.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist das Café?",
+    "path": "audio-de-viktor/8027dbe4edf5f0fc54d183262e6dcdf44d4abcf7f12b18597e737d29b856adb6.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kolegyně telefonuje.",
+    "path": "audio/7f58ab41c536bd75bb5d1ba8b4245b8cd2c92599666331b4ffa73f311a9e4f6c.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Kollegin telefoniert.",
+    "path": "audio-de-viktor/968985efc2034bfa1c9aab3784e427487e46ec35fdc41ceffc94211aee28a323.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je muzeum?",
+    "path": "audio/b0f0d99c10c6e6e642d2d828b03f5f201f654c5edb6cebcb6b709bb22b78a7b1.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist das Museum?",
+    "path": "audio-de-viktor/d88841f6cb395dfa386357c8c308627d9f58ef3e5c27e20c4c7767055eb8e698.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Můžu poznat město?",
+    "path": "audio/d2a89ecffaafe0338d0fc5736954690505a90caf93514c66b40a6132980abf38.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Kann ich die Stadt kennenlernen?",
+    "path": "audio-de-viktor/53d17c6dd93558610c9ca96fbc72fbf0882ddbe07877787cca6e67f38cd95f78.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Mohu poznat město?",
+    "path": "audio/c6e668eec315861687864b926f15f3fe0bb9a181391bc3eca35f9ea7e4ce5f0f.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Je to správný směr?",
+    "path": "audio/bd7325ee67af07ebf451d1227fcbae90aea96e525bd540879d5a423d8f7e7221.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Ist das die richtige Richtung?",
+    "path": "audio-de-viktor/e26d88329c232a985c765272f18452aaeb919efb4cc8fd59589c6aa767402714.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Turistka hledá hotel.",
+    "path": "audio/a0a33e7b29a22df0ae920e6d9356c80b91dae1db91ea6c6c4d706a4c497ec6d2.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Touristin sucht ein Hotel.",
+    "path": "audio-de-viktor/f8665ecda13adcf16d26cb7a0e5c22f3a7da712f597778fc9244877f25825840.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "To je pohoda!",
+    "path": "audio/197c2dbd3d1043af2f5f204ae4eefe6c97c7c9b9307776dc19e001442c86c7f3.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das ist angenehm!",
+    "path": "audio-de-viktor/eaa39aae0aa1a3683b31389cc2644dc47724b0bb862ce0a2445c92baa9ee704a.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je vlak?",
+    "path": "audio/8b774a9d64cd18d74196aab7b6d50005bfc3c5535d026a85e3b741aff32996d1.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist der Zug?",
+    "path": "audio-de-viktor/584b8fba897045c3493deaa4f7a2014e771672f7eed3465246e46f6ab72f5691.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Cesta je dlouhá.",
+    "path": "audio/32f9594eb9645a2ac3ee9ee89e0dd2484919be1c3112f76e4fea6dd4b7ef9101.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Weg ist lang.",
+    "path": "audio-de-viktor/3898a9520e86948a2b13f6835a93d427a91f8179e725198e8818898ce5125373.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Můžu odpovědět?",
+    "path": "audio/84c8aa9007debb04df8fc329bc120bd89a4ba61368b93a960c2eef40fe29b65c.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Kann ich antworten?",
+    "path": "audio-de-viktor/370bc6f00d8fed8716747335dc90c7b8622f7e7a8842beb7cb374a37076dcd8c.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Mohu odpovědět?",
+    "path": "audio/c1812ffa22eb3f5531d212734660dc862f149fe694a07d3b71fc96e6237c268b.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je ta ulice?",
+    "path": "audio/0e9076cb9ccc12d77ffb2609f2ebd2f62afc7e4c9302a56ab8e88062788f13a4.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist diese Straße?",
+    "path": "audio-de-viktor/649003afd59497c849fae1f8a3f595ead3ccb52ea3d4e94d748692c0312441e4.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Jaká je adresa?",
+    "path": "audio/f2f515b0ce8d21017996535b750411ee735cab9e910a7d8b97ed46296841a8b1.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wie lautet die Adresse?",
+    "path": "audio-de-viktor/1f5c28e8d20ba999e347898610ec56e3f263e7239192b83920352e4e2950d2cf.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Afrika je daleko.",
+    "path": "audio/edd6127b946a3050c78101ca96ef51e361be7f20675c9f33039bc72244437aa2.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Afrika ist weit entfernt.",
+    "path": "audio-de-viktor/1542ad56705719fbbfb833c36bebd0871f53c894c043e79f8161f00e0df74b39.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde bydlíš?",
+    "path": "audio/86ce0ab356cddada02bcf91b2e440b2e7ec7ba0238797ccf157fef7b37819341.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo wohnst du?",
+    "path": "audio-de-viktor/f13f25a375359b4c00b1dbfb60026f25be4000e9cec2e329fdb541aa6c36df0e.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Sie (Plural) wohnen in Prag.",
+    "path": "audio-de-viktor/2e19c1fca4d10408f3fa6a4673506904f4bd642bb6da20b1653a1cf15518aa44.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je diskotéka?",
+    "path": "audio/e1b552d6f572ba9f246e9cae3bc83d0e16282477aa69fecdb947c7b29386fa6a.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist die Diskothek?",
+    "path": "audio-de-viktor/81b427bed3da1a246d82b2df83c3d9de6a2af180cc19f9c9a1d4367e049d2e19.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten hotel je ekologický.",
+    "path": "audio/e44474be71e37a20799066a9f0b70e7f1a9bc8bda82fb68514e1ebfd6b8c7041.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das Hotel ist umweltfreundlich.",
+    "path": "audio-de-viktor/d27f41d7b52803880ec5f92513721b38bc4011f7692b051978012508a9f88076.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "To je Evropa.",
+    "path": "audio/70b9908b520fd756e67c1d7ba956fd209dd50d34aea5b6ce3b79bad3d19c3f34.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das ist Europa.",
+    "path": "audio-de-viktor/2c46a3a21612ef04e9fa46d42f4231802567d01d62f1708d38bf1ff43aff91bc.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten park je hezký.",
+    "path": "audio/2bfdfa201da241927dcab5ccc3b9143e0e1e92327f16a270a03f1c54b9da20ed.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Park ist schön.",
+    "path": "audio-de-viktor/3a8680d5001d3417bae1f0c87fab62e877fa8ff2a18e61a75f7620a7fedd96da.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "To je historický dům.",
+    "path": "audio/53ddeab56ad4bda84a22616e17bcfa9946407861ccd989c9df4cfba908c85c7c.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das ist ein historisches Haus.",
+    "path": "audio-de-viktor/b663919e648a473e01ef438f232e511acd560fc3552853047c97c8ffa49b5e61.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Knedlík je dobrý.",
+    "path": "audio/f04106128fededbd6461eb7a718bf5f1f9cbe37375a91b331ccfd84f0595c867.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Knödel ist gut.",
+    "path": "audio-de-viktor/731a76b1a5d862c9ae9a781a4b8c40bc18f86d4e794771fa97d20b9ef9654a7c.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Organizace je mezinárodní.",
+    "path": "audio/569e628c0efa144cf18eace4f824b0c6ab0c5d5f215fdd8e6cca0edb8d3f3d62.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Organisation ist international.",
+    "path": "audio-de-viktor/e6ec285ce85e0c49ecd44f5fd6e89aace35e13acd95f0efdc6ac5327facacc1c.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je park?",
+    "path": "audio/d833e8fe574afd8218cc07ac2264799c9016d2181fd7764c37da2eb7efa91e44.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist der Park?",
+    "path": "audio-de-viktor/79145b85ec37bccc62d96e8c4513ea5ef2e8590b9759fd566cee85a686e0aade.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Mluvím česky, protože jsem Čech.",
+    "path": "audio/78fbac672f5c1d5af4efb1bfc9dd214fa7cd88ad7bebf65ef06bca0f3e98b9cc.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Ich spreche Tschechisch, weil ich Tscheche bin.",
+    "path": "audio-de-viktor/d3994fed3558117ad8422ce4075ede8312f9511758581ea8b396b3ef45310945.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Učím český jazyk.",
+    "path": "audio/36ebd2f015d4d0e1b9b340f53b8e43b127667744a8c478780f516f21bb77de1c.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Ich unterrichte die tschechische Sprache.",
+    "path": "audio-de-viktor/890a7b18604a1947fe58e293fd7eb728c2e55ac9cdd9cb9815c4a5335918e3a2.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Student je veselý.",
+    "path": "audio/19e5d2353e0902210c5cf2000e2077c8e39e2609a38dd9c410fdf115bf357dec.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Student ist fröhlich.",
+    "path": "audio-de-viktor/bb20b8478cc0cf8854bc234a7e48299f36cee0d3052464e2f63cca736304ec89.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Všechen text je tady.",
+    "path": "audio/d23dcf66349dc64363e4aa4c4ac9e2823e50deef0f3099947fa16691b752c4bb.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der ganze Text ist hier.",
+    "path": "audio-de-viktor/8ab2c98bc4e983fe64652cef5582b2d7d03043439ae4fa7d0482d42c448f0cbc.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "To je alkoholický nápoj.",
+    "path": "audio/3cf0ab03e509a9927c370eec5b02680021f56fd2b68d3eff78d38d42c999fe2c.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das ist ein alkoholisches Getränk.",
+    "path": "audio-de-viktor/af6285fd97ea38164c829e366e3de65a7f93e53b7b7643acb87314b74ea760ce.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "To je americký film.",
+    "path": "audio/d6802791d5b7ca50d0a38f641c0f2d2658bc4704684d58c187fbce30bdc23800.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das ist ein amerikanischer Film.",
+    "path": "audio-de-viktor/e1a62c5a273adc44b0630f8d4f7ea36d6b08dcaa524e7054152423c8c0f8648b.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten dům je bílý.",
+    "path": "audio/1a829e9d349b5a72e19c483c7296685ebc3e5844a851d57d9df073bb3cc372bd.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das Haus ist weiß.",
+    "path": "audio-de-viktor/d3868115e958e0f1c8774c7ddaae67b56d5145f6eb25cc87fcf6975d9c7bff49.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "To je brambor.",
+    "path": "audio/f6a429f092b87b2d723c4ac4b975b5403bc618a8d4a1fe788911f11d809da4d6.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das ist eine Kartoffel.",
+    "path": "audio-de-viktor/4443e04d07af4582878e57c4406b4227737037c1f9e5442698af922156a06613.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "To je brambora.",
+    "path": "audio/0b0374e91bf2de93ccb11d7ef1dd75cbce84ad8e4bdfc6cc82ff392a427cc59c.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Bramborový salát je dobrý.",
+    "path": "audio/0cd0350b2e54a79bf5a83a03bac48b70a6ab06886cc1266e9a073991f0fe194d.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Kartoffelsalat ist gut.",
+    "path": "audio-de-viktor/caee11d44a0da0fed8509a37c2e17cbab2c44ac6c317260bbe0d51362c83a5f9.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "To je první část.",
+    "path": "audio/0007472db7dd9125c506992725ba3abfd1d14be82850684ec50e8aaf0da21b71.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das ist der erste Teil.",
+    "path": "audio-de-viktor/7581e70c65cc069f2557e535eaf374829859c43a114115c946ab7f5daa8b83ff.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten sýr je česnekový.",
+    "path": "audio/5eb4e269eed7ce140c1d71a6526f3fbea504b08f064d3fc2e1b71b1e047b6d45.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Käse ist mit Knoblauch.",
+    "path": "audio-de-viktor/4b4ba993e9cacd579e572db94e1fd04c81d2dcb6b72050b6fa0b9b10fc6b1dc0.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Čokoládový dort je dobrý.",
+    "path": "audio/4abc13d48fda251624aecf201f98c1efb8f826e5b7c29cc24311a0777eaed764.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Schokoladentorte ist gut.",
+    "path": "audio-de-viktor/2f3b0c5a93b7cf5fdc573e5d79d09b848aae0fd355c6bd4c048cf036c7e3076c.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Dušený losos je dobrý.",
+    "path": "audio/106640709204088febb6601702a571ab6b77ebcba096c10a5830791058c8f155.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der gedünstete Lachs ist gut.",
+    "path": "audio-de-viktor/f24e79e85e3fea57255ae5348bf36e2b4ef9151517399dff992e51535b9126f5.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Grilovaný losos je výborný.",
+    "path": "audio/e1fb07beb7ea290ac8176d353cc9c1ec86b95a66289ba3a018ce5f081c5ccc86.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der gegrillte Lachs ist ausgezeichnet.",
+    "path": "audio-de-viktor/84f795db644fec0ed52b9604026cb67cf2947ed586936d957909f6d407bcbbbc.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kapr je výborný.",
+    "path": "audio/75fc6a6181ac3e62ce8ce6eb24c4260f38369d829a4364d5f40b58f3553d94d4.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Karpfen ist ausgezeichnet.",
+    "path": "audio-de-viktor/91d23109dac61eacf786fbcb2389354d9d1cb29284fa51155b5b3dcbb4aff0e0.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Káva je výborná.",
+    "path": "audio/6e342f9b96cac99342942471d97ecc087b70231d02104eaccd8b402e4718c2ff.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Kaffee ist ausgezeichnet.",
+    "path": "audio-de-viktor/848ac397b8e007dadff08b10555911c95d8868ca902db6d2540d31a4ee4c5df9.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Palačinka je dobrá.",
+    "path": "audio/495ed072cd93d1a2f586cfa11b28ad50f8768363e9e4f40f7ac3535ad52653e8.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Pfannkuchen ist gut.",
+    "path": "audio-de-viktor/9d6205b78cc6aa9c49b5f0c9b47cb7a4f4b7ac627aa1775629c8dd8c72758707.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Pečený kapr je výborný.",
+    "path": "audio/0050d29e2a61130c029acb107f5542e4cf413881f90c0c7c31b6187e0c8a96f3.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der gebackene Karpfen ist ausgezeichnet.",
+    "path": "audio-de-viktor/1d45f29a83a608d7699ffbcb619995c0dedab4e79262a9c1bd2c9c6804606f3b.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten nápoj je perlivý.",
+    "path": "audio/a0757d258754d495dc37a72faf3c1b27e660deccc5c3fb4c74d0388d6527e2f6.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das Getränk ist kohlensäurehaltig.",
+    "path": "audio-de-viktor/601fe2904514d241de28da76a2cbd6fd4bd4885e220f69283143ab4c653a908a.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Piju čaj.",
+    "path": "audio/24930aa099ad2f2ed8fbc013f368036592b724e2f526033b7a9d9aafd3451943.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Ich trinke Tee.",
+    "path": "audio-de-viktor/5524bf20a7b7e7a26705a0c4f5705fea37467ad0c908b218e84ef670b229cf7c.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Piji čaj.",
+    "path": "audio/ea77cbdff02430a14c895e7bd1eb63f58c4778853b6d1d1c1ac7c7a251b4099a.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Rýže je dobrá.",
+    "path": "audio/852a4d2a691a41631e145a99ab4da80df9bd8ad1e3e2d6d603ea1d168b9a57a4.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Reis ist gut.",
+    "path": "audio-de-viktor/2f9c3c6dd76d9a7a24fa9d4490e4a213a347a7706b3e9eccf91ec63c12dde39f.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten dům je světlý.",
+    "path": "audio/73d69b71ee815781ef9cfb00fd6eb395bf86863ea2ca4cb16bb606c3f732a74f.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das Haus ist hell.",
+    "path": "audio-de-viktor/70a14d92d0fe535c00554eaa7f76cae52729fb5060fff16f378a7a0c393d7ccf.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Svíčková je výborná.",
+    "path": "audio/668ab6e1927777ffb43e49e4d96a08a90f57ede0c0d36d165fd4408cfb42c237.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Lendenbraten ist ausgezeichnet.",
+    "path": "audio-de-viktor/764086e697042ced2cf7b90c0c10c389f52020e5bb0e355a54b63e8b40c3f94a.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Šlehačka je dobrá.",
+    "path": "audio/3e2273c8deeb00ec87f6c866fe45bf2518ea05ce49407b9f77b3bf9a8a626472.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Schlagsahne ist gut.",
+    "path": "audio-de-viktor/3aa60b0fff8d9e2ecc045ae7edbb2dfc1eef17ed1bf7be23fd1c70a3af0f0f1a.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten dort je vanilkový.",
+    "path": "audio/fb8733ebf8f66a4dfe8488a737c3226cb1413b3c03020878ddf5a83f5155722c.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Torte ist mit Vanille.",
+    "path": "audio-de-viktor/92c426351699241088bc9258262f019028c3506c0a3cbbc7ec2580a607efc4c7.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Vepřový guláš je dobrý.",
+    "path": "audio/4bd45af1fa104b67d2a3563f9c3437b406d3a4b038e48b835d02b6334d8accc0.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das Schweinegulasch ist gut.",
+    "path": "audio-de-viktor/ee54db8bb6ebac5dd6430904af998cda159789d97fe0899df854d02a679ce0b3.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Zmrzlina je výborná.",
+    "path": "audio/716e11764a35e0d0a7ae4320881e0a3dcc67c0d932dd3945d8fc667bf454f7be.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das Eis ist ausgezeichnet.",
+    "path": "audio-de-viktor/3044f447c46ecbd5bad6e610cfe9f4592a92bf69aadd04c74cc8f90730c8396d.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten nápoj je neperlivý.",
+    "path": "audio/8c46b6fa4ab66adee43b1d1e90d2227040b1df15998b7a87ab6de04f4f014d81.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das Getränk ist ohne Kohlensäure.",
+    "path": "audio-de-viktor/656c99afafe74e5a0ec8a22cb8ebac011656237cb72be7c0420096309cabe770.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten mobil je červený.",
+    "path": "audio/105088b8d46abea95891f06babbc09e582aacce77a650ec675998d808236afc2.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das Handy ist rot.",
+    "path": "audio-de-viktor/c14f6c02e429ba8ccee2a5718a96ab6e153953acdb1274f3cc4e639ac9090346.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kuchařka vaří guláš.",
+    "path": "audio/6d33dccf88fd3d644e64291f98abd2e49a59a0916c7520a19d8ffd8138869dd5.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Köchin kocht Gulasch.",
+    "path": "audio-de-viktor/10abea634ec3aa7ae7725d1665e08ab8827921a151d431b6a6f4ba41d587d883.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Guláš je výborný.",
+    "path": "audio/d5fdedc6fb9d5ad48c0022d42fa2ae1a309dcd8b1fc245721be426789e0678f4.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das Gulasch ist ausgezeichnet.",
+    "path": "audio-de-viktor/fe750a7cd48e6a4dfe9c3b06fc29ae2d085e47bafd185a62334b74dcfb0c8389.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Chci si dát čaj.",
+    "path": "audio/9636028267cfa24505e2867e89d76764d4dd79aeaeef73e2c3ec023d63877119.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Ich möchte einen Tee trinken.",
+    "path": "audio-de-viktor/470830a6de1024a5257302b5e955a536eec55f5d3b18341083eeafccfab16f08.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Dvakrát čaj, prosím.",
+    "path": "audio/fd6e4a1996603c9e432b56dfd86416151ac5a6da0cb9c78fee9dfca58ccebad6.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Zweimal Tee, bitte.",
+    "path": "audio-de-viktor/ae10004a8875cca47de6b62760694ca52adb8656b9e974885af1cae70a3bcf6b.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Gulášová polévka je dobrá.",
+    "path": "audio/e29a526be2acaee3a19a070927cb71c0575a875b0e839503afbd1e02fae46cfe.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Gulaschsuppe ist gut.",
+    "path": "audio-de-viktor/7cd22057e56443292180ecdbd2c504225ea4898d404d568ff28427187681d5b1.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "To je jedna koruna.",
+    "path": "audio/312eb7ebee8d606a91762e5b3214b70c5eb5cbe7d267e9a3722ce985a8429c4b.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das ist eine Krone.",
+    "path": "audio-de-viktor/734a9612f68db40f05ef729ccf49426d8cfc16334deb6b3f848d56300a6f4b10.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Třikrát čaj, prosím.",
+    "path": "audio/9ff0c969f7925b9358be0074b87d6096fe9907d16566d37ceea3b7144a1969d9.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Dreimal Tee, bitte.",
+    "path": "audio-de-viktor/e2b466017d3e3bbdb9f2f0078915cb5616072a446a0c30e539a50c5c22a04a5a.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten muž je zdravý.",
+    "path": "audio/2bdcec979d66d5bd46b7aac04c5621f831734bff4cd6c58544fd48ba2cf8bd5b.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Mann ist gesund.",
+    "path": "audio-de-viktor/35babe4a48357bca78181ff3a53e013c6be4c44ea360adca282c36eb2497492c.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "To je čtvrtý den.",
+    "path": "audio/7a24cd53f469c910af14783fc7631eef48d337d019fb282cfb072dffa4bbe6b6.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das ist der vierte Tag.",
+    "path": "audio-de-viktor/4487f782a5bf1d08b85a1cbfc50f64b1d338436793ec19efcd9cad3d0220a49a.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Objednávám čaj.",
+    "path": "audio/5e67c81f83421bf554452cfb315c32f708edafb5a121d341a0a183aa2fed98c5.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Ich bestelle Tee.",
+    "path": "audio-de-viktor/a9dd4bef06f24f8b8fb9077096b30c73a8e406183cad37a9c5ff904044f8b50f.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "To je spropitné.",
+    "path": "audio/84afcae6b456687dcfc3051885a908d1c67c6117c267f97529346e1b06fa12fb.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das ist Trinkgeld.",
+    "path": "audio-de-viktor/eb62f170529c73180f01abb1515723a1ac84c9f13dcaa06d703bbf14aa7b6810.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Čokoláda je dobrá.",
+    "path": "audio/0dd0892a037dd7fd65f425081ea3223477d198196a4c1cb66d594900de15db75.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Schokolade ist gut.",
+    "path": "audio-de-viktor/22fa0d63c6d4afefd9e87f0fd089a065661e81c9b81f6e41b1a15b562c89e8d0.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Spolužák studuje.",
+    "path": "audio/720e9715f3c980b46923f6cb26460ee394d5c7ed2ffc6f86e5945dc01986583f.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Mitschüler studiert.",
+    "path": "audio-de-viktor/a62a9ae4ad3e425e4a1fc763eccbc24e83ccb236f7d20003d3bbc6b5e457f24a.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Spolužačka studuje.",
+    "path": "audio/5f20cf70532cfaf69654fa523cd88e7243cb142dae9829b7e8722df9d4c9d66c.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Mitschülerin studiert.",
+    "path": "audio-de-viktor/817417f7e96f175851f6c0b2fe1cc9c59711d7fc44bb45d4f9f8250b6970a1d3.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Dáš si cukr?",
+    "path": "audio/5d321574fbcb72f632f27b034191d0fe573e7ba2e29f40a784e85ab62e2b3377.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Möchtest du Zucker?",
+    "path": "audio-de-viktor/3cc4fa21f2de25682996566233d35a6ba93d3a1544ec4dde6df39e41d07069d5.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Mléko je dobré.",
+    "path": "audio/7582b59e27c2cc0d6e948e48d46bf7ad11a0b06a41221aa1fef2f7ccbe602079.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Milch ist gut.",
+    "path": "audio-de-viktor/c3f03ccb4590d050966071939892876482e45cc3fe202d7edcd19a529355dcd7.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten muž je nemocný.",
+    "path": "audio/894d9ef1af59bd75282ae3233c311fdbbdb17bffa3768fd423c3b1c63cee1716.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Mann ist krank.",
+    "path": "audio-de-viktor/92030dc570d834f667fc44fd340fe6ceb502d34fcf071b65c5e798de1f374036.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Pozdravuju!",
+    "path": "audio/a18cb688140ab562cfe47c3dff8444fb3d748f7738457dd411137eb76b70f2d3.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Viele Grüße!",
+    "path": "audio-de-viktor/577f8bf5e87ad3d06d21b1ff64d0907683fc4d6b09589c2d69069498789a5e20.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Sie grüßen die Schwester. (Plural)",
+    "path": "audio-de-viktor/cf7c14e4070e72818b3ffe0bc4976bf792853f690099aef943291ee19c4222b9.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Pozdravuji!",
+    "path": "audio/bb15e0f02761a9ffb62842415d52423c491b2b9b57d58f785ffdcfdba080abb8.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Chci tě pozvat na čaj.",
+    "path": "audio/d5ec2812094d9f8d8e9eee0403432f8b29afc39258ff74f6f3af44ee1e8b2884.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Ich möchte dich auf einen Tee einladen.",
+    "path": "audio-de-viktor/a9facd339f767bc0d1d8285a7df2bd29860a5d84b4d323ab9dc9f8bf4f8e04f2.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je toaleta?",
+    "path": "audio/1f5c4809d9dc3df0d6df2b2d7d85f9ecba2dd539ac34b19cd8bfafd0145303ad.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Deprese je problém.",
+    "path": "audio/6024fb0f8cafd538a309f833d650812a407a8ed2bd2a2917c943fc4738c0d600.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Depression ist ein Problem.",
+    "path": "audio-de-viktor/d520ecb0fa16bb82f9f7b3fc4b522417b9c97b1e3ad4753d600dbd33f4094ef6.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Dieta je problém.",
+    "path": "audio/918bbdb719bee2bd275615578fa824e75b5e457858389438a82349de7235eeb6.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Diät ist ein Problem.",
+    "path": "audio-de-viktor/31d5b6b8281b08ab4848672f577ba2728af23853a1e084b82fbb91229a51408a.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Dovolená je fajn.",
+    "path": "audio/49898d5603da886da15c7998797a4c237e2df496390544c6c03a289642bb9493.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Urlaub ist schön.",
+    "path": "audio-de-viktor/7ce98eb969f9d6dd0bc711ab58c3d8ede010886c46b45cac978421c804486f75.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Ist das eine Möglichkeit?",
+    "path": "audio-de-viktor/3c4fb07682d56520a47850fdfdaba487ccb90db033b79335d426207771b4f139.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Nálada je dobrá.",
+    "path": "audio/32ddb13116c305cea00a79a7fa0889e3eaf1b884ab28eb0362a782adc5e8aebd.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Die Laune ist gut.",
+    "path": "audio-de-viktor/6a9b6559ae8b26222ba1a10b6ce04547a89ff074486e3aa975097a3edf78441b.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Rýma je problém.",
+    "path": "audio/44fc38340db5c458b67314358da73d5fba1c1c3eab235eebbb57ba52c9d19bee.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Schnupfen ist ein Problem.",
+    "path": "audio-de-viktor/188cfd228be03db2265c4260ff1eb871ae9ef14bb712dd7128fb5511f7a9407d.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "To je smůla.",
+    "path": "audio/fedb44d278f991264ce929f5f67ed9ff0aaea5b3f29ff9b7ac2d7d360eb74b92.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das ist Pech.",
+    "path": "audio-de-viktor/0a2513c5bce2be66eddf57fb68f95edd15d554ca3ab89795220e000316178de9.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten film je špatný.",
+    "path": "audio/585c230b81a6314c448f98feaac27033d0a868f280a8b3ede9e5b05de48f75de.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Film ist schlecht.",
+    "path": "audio-de-viktor/1682901d9529692e3000f2b26115460ef784bd523a2689514125a275aae96746.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Kde je klub?",
+    "path": "audio/f113fa6ab081e4e9e59093b92b15925b974539f30b39c5d802756c803926924c.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Wo ist der Club?",
+    "path": "audio-de-viktor/cb4752b4db695e885f032b0be70c428ce06c8bcba7ad004a6cc6c7346403a45c.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Text ist fertig.",
+    "path": "audio-de-viktor/8d238ce2ee70ba97ea8981c62104b3de49892dda3eea3bdd87a9f39527472d41.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten hotel je čistý.",
+    "path": "audio/16829f596f03f07052db5641c0310d6f79ca7746bbc5225073289c3d01663e04.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das Hotel ist sauber.",
+    "path": "audio-de-viktor/c3a8a077de721a9f74693834658c9eebce6290667362732a5a5bec1a934618cc.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten muž je štědrý.",
+    "path": "audio/3fb0bec6db1f3ea05195144843c74425d23b1516b1a8ec169fbfeef527201a3b.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Der Mann ist großzügig.",
+    "path": "audio-de-viktor/a5701431c78fd4a538d28b44870d5eda79f23bd260c2dabf160f7fb86cb14b99.m4a"
+  },
+  {
+    "lang": "cs",
+    "text": "Ten hotel je drahý.",
+    "path": "audio/117663150fd90dbca863bd88ac085b7fa17376caf509517bc9ffc860d12c9ba6.m4a"
+  },
+  {
+    "lang": "de",
+    "text": "Das Hotel ist teuer.",
+    "path": "audio-de-viktor/86a3f2abcd6ae904a6f8b3e9f0af21ce1ff23e1e294c16cbe80f630877418595.m4a"
+  }
+]
