@@ -1009,7 +1009,8 @@ body.wlActive>:not(#wlView),#wlView nav{display:none!important}
 <nav><button id="wlBack">← Zum Trainer</button>
 <button type="button" id="wlPrint">Direkt drucken · A4</button><button type="button" id="wlPdf">Als PDF speichern</button><button type="button" id="wlSave">Als HTML speichern</button>
 <label>Punktzahl <select id="wlScoreSort" aria-label="Sortierung nach gewichteter Punktzahl"><option value="none">Aus</option><option value="desc" selected>Höchste zuerst ↓</option><option value="asc">Niedrigste zuerst ↑</option></select></label>
-<label>Alphabetisch <select id="wlSort" aria-label="Alphabetische Sortierung"><option value="cs">CZ</option><option value="de" selected>DE</option></select></label></nav>
+<label>Alphabetisch <select id="wlSort" aria-label="Alphabetische Sortierung"><option value="cs">CZ</option><option value="de" selected>DE</option></select></label>
+<label>Reihenfolge <select id="wlAlphaOrder" aria-label="Alphabetische Reihenfolge"><option value="asc" selected>A–Z</option><option value="desc">Z–A</option></select></label></nav>
 <section class="wlAudioBar" aria-label="Wortliste vorlesen">
 <div class="wlControls"><button type="button" id="wlDirect">▶ Vorlesen</button><label><input id="wlLoop" type="checkbox" checked> Loop</label><label><input id="wlCzechOnly" type="checkbox"> Nur Tschechisch (Loop)</label></div>
 <div class="wlControls"><button type="button" id="wlPrev" aria-label="Vorherige Vokabel">⏮</button><button type="button" id="wlPause">Pause</button><button type="button" id="wlStop">Stopp</button><button type="button" id="wlNext" aria-label="Nächste Vokabel">⏭</button></div>
@@ -1105,16 +1106,17 @@ function draw(){
   updateAudioControls();
  }
  const sortRows=()=>{
-  const scoreMode=$('wlScoreSort').value,alphabet=$('wlSort').value;
+  const scoreMode=$('wlScoreSort').value,alphabet=$('wlSort').value,alphaDirection=$('wlAlphaOrder').value==='desc'?-1:1;
   return rows.sort((a,b)=>{
    const scoreOrder=scoreMode==='desc'?b.score-a.score:scoreMode==='asc'?a.score-b.score:0;
-   return scoreOrder||(alphabet==='de'?a.card.d.localeCompare(b.card.d,'de')||plain(a.card.w).localeCompare(plain(b.card.w),'cs'):plain(a.card.w).localeCompare(plain(b.card.w),'cs')||a.card.d.localeCompare(b.card.d,'de'));
+   const alphaOrder=alphabet==='de'?a.card.d.localeCompare(b.card.d,'de')||plain(a.card.w).localeCompare(plain(b.card.w),'cs'):plain(a.card.w).localeCompare(plain(b.card.w),'cs')||a.card.d.localeCompare(b.card.d,'de');
+   return scoreOrder||alphaDirection*alphaOrder;
   });
  };
- $('wlScoreSort').onchange=$('wlSort').onchange=()=>{stopListAudio();sortRows();draw()};
+ $('wlScoreSort').onchange=$('wlSort').onchange=$('wlAlphaOrder').onchange=()=>{stopListAudio();sortRows();draw()};
  $('wlOpen').onclick=()=>{
- // A new word list retains the original default: highest score first, German first, bilingual continuous playback.
- $('wlScoreSort').value='desc';$('wlSort').value='de';czechOnly.checked=false;loop.checked=true;loop.disabled=false;previousLoop=true;
+ // A new word list retains the original default: highest score first, German A–Z, bilingual continuous playback.
+ $('wlScoreSort').value='desc';$('wlSort').value='de';$('wlAlphaOrder').value='asc';czechOnly.checked=false;loop.checked=true;loop.disabled=false;previousLoop=true;
  y=scrollY;
  const sources=[...$('lessons').querySelectorAll('input:checked')].map(e=>e.value);
  rows=deck.map(printEntry);sortRows();

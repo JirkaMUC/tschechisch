@@ -1,4 +1,4 @@
-const PAGE_CACHE='cz-trainer-20261231-wortlisten-sortierung-v13';
+const PAGE_CACHE='cz-trainer-20261231-wortlisten-sortierung-v14';
 const OLD_PAGE_CACHE='cz-trainer-20261231-ujit-v12';
 const AUDIO_CACHE='cz-trainer-recorded-audio-v1';
 const pageURL=new URL('index.html',self.registration.scope).href;
