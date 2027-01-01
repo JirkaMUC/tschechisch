@@ -953,8 +953,8 @@ body.wlActive>main{display:none!important}
 #wlView .wlDetailLink:focus-visible{outline:2px solid #c92e39}
 #wlSheet .wlWorth{display:flex;align-items:center;gap:0;width:max-content;max-width:100%;white-space:nowrap;margin:.22em 0 .11em;line-height:1;break-inside:avoid}
 #wlView .wlWorth button{box-sizing:border-box;display:inline-grid;place-items:center;flex:none;width:25px;height:26px;padding:0;border:0;border-radius:4px;background:transparent;touch-action:manipulation}
-#wlView .wlWorth button i{display:block;width:11px;height:11px;border-radius:50%;background:var(--ink);border:1px solid #0002}
-#wlView .wlWorth button[aria-pressed=true] i{box-shadow:0 0 0 2px white,0 0 0 3.5px #203448}
+#wlView .wlWorth button i{display:block;width:11px;height:11px;border-radius:50%;background:var(--pale);border:0}
+#wlView .wlWorth button[aria-pressed=true] i{background:var(--ink)}
 #wlView .wlWorth button:focus-visible{outline:2px dashed #203448;outline-offset:-1px}
 #wlView .wlWorth button:disabled{opacity:1;cursor:default}
 #wlSheet .wlPrintPages .wlWorth button{width:15px;height:16px}
@@ -1061,11 +1061,12 @@ body.wlActive>:not(#wlView),#wlView nav{display:none!important}
  table.addEventListener('click',e=>{const b=e.target.closest('.wlDetailLink');if(b){e.stopPropagation();showDetail(b)}});
  // All value edits share the exact same card-keyed storage and sync journal.
  let worthListChanged=false;
+ const listWorthTones={important:['#16803c','#e3f0e7'],rare:['#f4c430','#fdf7df'],minor:['#c92e39','#f7e3e5']};
  function listWorthBar(x,index){
   const value=worth(x);
   return '<span class="wlWorth" role="group" aria-label="Wert">'+['important','rare','minor'].map(id=>{
-   const label=choices.valueFilter.find(o=>o.value===id).label;
-   return '<button type="button" data-worth="'+id+'" data-card="'+index+'" data-ink="'+inks[id]+'" style="--ink:'+inks[id]+'" aria-label="'+label+'" aria-pressed="'+(value===id)+'"><i aria-hidden="true"></i></button>';
+   const label=choices.valueFilter.find(o=>o.value===id).label,[ink,pale]=listWorthTones[id];
+   return '<button type="button" data-worth="'+id+'" data-card="'+index+'" data-ink="'+ink+'" data-pale="'+pale+'" style="--ink:'+ink+';--pale:'+pale+'" aria-label="'+label+'" aria-pressed="'+(value===id)+'"><i aria-hidden="true"></i></button>';
   }).join('')+'</span>';
  }
  function syncListWorth(group,x){
@@ -1952,7 +1953,7 @@ by('wlPdf').onclick=()=>{
  if(el.classList.contains('wlWorth')){
   x=0;h+=14;
   for(const b of el.querySelectorAll('[data-worth]')){
-   result.push({circle:b.dataset.ink,worth:true,active:b.getAttribute('aria-pressed')==='true',x,h});x+=14;
+   result.push({circle:b.getAttribute('aria-pressed')==='true'?b.dataset.ink:b.dataset.pale,worth:true,x,h});x+=14;
   }
   continue;
  }
@@ -2001,8 +2002,7 @@ by('wlPdf').onclick=()=>{
  if(t.worth){
   const cx=(j?col:left)+t.x+4,cy=y+t.h-3.5;
   doc.setDrawColor(t.circle).setFillColor(t.circle).setLineWidth(.65).circle(cx,cy,3.3,'F');
-  if(t.active)doc.setDrawColor(ink).setLineWidth(1).circle(cx,cy,5.1,'S');
-  return;
+   return;
  }
  doc.setDrawColor(t.circle).setFillColor(t.circle).setLineWidth(.65)
  .circle((j?col:left)+t.x+3.4,y+t.h-3.5,3.3,t.empty?'S':'F');
