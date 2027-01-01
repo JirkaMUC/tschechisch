@@ -456,21 +456,26 @@ const groups={a:'Regelmäßig · á-Verb',i:'Regelmäßig · í-Verb',uj:'Regelm
 let splitMarks=Object.fromEntries(Object.entries(get('cz-points-v1',{})).filter(([k,v])=>Array.isArray(v?.points)));splitMarks=migrateMarks(splitMarks);let pending=null;
 function vg(x){return x.t==='v'?(x.vg||'unknown'):''}
 let worths=get('cz-worths',{}),review=null,pendingRating=null,trail=[];
-const inks={important:'#13763b',rare:'#ff981b',minor:'#bf2031'};
+const inks={important:'#13763b',rare:'#f4c430',minor:'#bf2031'};
 function worthDot(id){const dot=document.createElement('i');dot.className='worthDot';dot.setAttribute('aria-hidden','true');dot.style.setProperty('--ink',inks[id]);return dot}
 function worth(x){return ['rare','minor'].includes(worths[key(x)])?worths[key(x)]:'important'}
 function worthBar(x){
  let v=worth(x);
  return '<div class="worth" role="group" aria-label="Wert">'+choices.valueFilter.slice(1).map(({value:id,label})=>'<button type="button" data-value="'+id+'" style="--ink:'+inks[id]+'" aria-pressed="'+(v===id)+'">'+label+'</button>').join('')+'</div>'
 }
+function persistWorth(x,v){
+ if(!Object.hasOwn(inks,v))return false;
+ if(worth(x)===v)return true;
+ const k=key(x),old={...worths};
+ if(v==='important')delete worths[k];else worths[k]=v;
+ try{testStorage.setItem('cz-worths',JSON.stringify(worths));journalCapture(snapshot());return true}
+ catch(e){worths=old;save('cz-worths',old);alert('Wert nicht gespeichert. Bitte Speicher prüfen.');return false}
+}
 function wireCard(x){
  const box=$('card');
  box.querySelectorAll('details').forEach(el=>el.open=false);
  box.querySelectorAll('[data-value]').forEach(el=>el.onclick=()=>{
-  const k=key(x),v=el.dataset.value,old={...worths};
-  if(v==='important'||worth(x)===v)delete worths[k];else worths[k]=v;
-  try{testStorage.setItem('cz-worths',JSON.stringify(worths));journalCapture(snapshot())}
-  catch(e){worths=old;save('cz-worths',old);alert('Wert nicht gespeichert. Bitte Speicher prüfen.');return}
+  if(!persistWorth(x,el.dataset.value))return;
   if(!review&&!eligibleCard(x)){remember(x);resumeDeck()}else render();
   writeBackup();
  });
@@ -902,7 +907,7 @@ function checkImport(rows){
 function findCards(){let raw=plain($('searchBoth').value).normalize('NFC').toLocaleLowerCase('cs').replace(/[^\p{L}\p{N}]+/gu,' ').trim(),q=searchNorm(raw),box=$('searchResults');box.replaceChildren();if(!q)return;let accented=/\p{M}/u.test(raw.normalize('NFD'));let results=data.flatMap(x=>{let cz=x.t==='expr'?[plain(x.w).toLocaleLowerCase('cs').replace(/[^\p{L}\p{N}]+/gu,' ').trim(),...(x.w.toLocaleLowerCase('cs').includes('shledanou')?['shledanou']:[])]:searchForms(x).concat(q.includes(' ')?(x.searchPhrases||[]).map(z=>plain(z).normalize('NFC').toLocaleLowerCase('cs')):[]),de=[x.d,x.dAlt,...(x.searchTranslations||[])].filter(Boolean).flatMap(d=>d.split(/[,;\/]/)).map(searchNorm).flatMap(d=>[d,noArticle(d)]),hit=accented?cz.some(z=>z.replace(/[^\p{L}\p{N}]+/gu,' ').trim().startsWith(raw)):cz.some(z=>searchNorm(z).startsWith(q));return hit?[{x,lang:'cz'}]:q.length>1&&de.some(z=>z.startsWith(q)||z.startsWith(noArticle(q)))?[{x,lang:'de'}]:[]});if(results.some(z=>z.lang==='cz'&&z.x.t!=='expr'&&searchForms(z.x).some(f=>accented?f.replace(/[^\p{L}\p{N}]+/gu,' ').trim()===raw:searchNorm(f)===q)))results=results.filter(z=>z.x.t!=='expr');results.sort((a,b)=>{let rank=z=>z.lang==='cz'&&z.x.t!=='expr'&&searchForms(z.x).some(f=>searchNorm(f)===q)?0:z.lang==='cz'?1:2;return rank(a)-rank(b)});let msg=document.createElement('p');msg.textContent=results.length+' Treffer (Flexionsvorschläge können mehrdeutig sein)';msg.style.flex='0 0 100%';msg.style.width='100%';msg.style.boxSizing='border-box';box.append(msg);for(let {x,lang} of results){let b=document.createElement('button');b.type='button';let colors={ma:'#173b79',mi:'#173b79',f:'#173b79',n:'#173b79',v:'#7941a5',adj:'#8bc9ef',adv:'#278443',expr:'#171717',prep:'#c82e35',conj:'#e88b24'};b.style.backgroundColor=colors[x.t]||'#e5e7eb';b.style.color=['adj','conj'].includes(x.t)||!colors[x.t]?'#111':'#fff';let abbreviations={ma:'Sub.',mi:'Sub.',f:'Sub.',n:'Sub.',v:'Verb',adj:'Adj.',adv:'Adv.',expr:'Fest. Ausdr.',prep:'Präp.',conj:'Konj.'};let word=document.createElement('strong');word.textContent=plain(x.w);word.style.fontWeight='900';word.style.webkitTextStroke='0.35px currentColor';let translation=document.createElement('span');translation.textContent=' — '+x.d+(x.dAlt?' / '+x.dAlt:'');translation.style.fontWeight='400';let meta=document.createElement('span');meta.textContent=' · '+cardOrigin(x)+(abbreviations[x.t]?' ('+abbreviations[x.t]+')':'');meta.style.fontWeight='400';meta.style.fontStyle='italic';b.append(word,translation,meta);b.onclick=()=>{if(activeCard()&&key(activeCard())!==key(x))remember(activeCard());let e=[...$('lessons').querySelectorAll('input')].find(e=>e.value===String(x.lesson));if(e&&!inSources(x,new Set([...$('lessons').querySelectorAll('input:checked')].map(a=>a.value))))e.checked=true;clearPicks();if(pointState(x).blue)setPicks('pointsFilter','blue');refresh();i=deck.findIndex(y=>key(y)===key(x));back=false;$('direction').value=lang;render();writeBackup();$('card').scrollIntoView({block:'center'});};box.append(b)}}
 $('searchBoth').addEventListener('input',findCards);
 
-window.czCloudBridge={snapshot,valid,apply(b){if(!valid(b))throw Error('Ungültiger Cloud-Stand');let known=new Set(base.map(key));extra=b.cards.filter(x=>{let k=key(x);if(known.has(k))return Array.isArray(x.origins);known.add(k);return true});data=dedup([...base,...extra]);worths={...(b.worths||{})};save('cz-worths',worths);marks=migrateMarks(Object.assign(Object.create(null),b.marks));splitMarks=migrateMarks(Object.fromEntries(Object.entries(b.splitMarks||{}).filter(([k,v])=>Array.isArray(v?.points))));save('cz-points-v1',splitMarks);let cachedReview=review;let previous=deck.map(key),current=deck[i]&&key(deck[i]),wasBack=back;let selected=new Set(b.settings.lessons.map(String));applySharedFilters(b.settings);lessons();for(let e of $('lessons').querySelectorAll('input'))e.checked=selected.has(e.value);refresh();let rank=new Map(previous.map((k,j)=>[k,j]));deck.sort((a,b)=>(rank.get(key(a))??1e9)-(rank.get(key(b))??1e9));let pos=deck.findIndex(x=>key(x)===current);i=pos<0?0:pos;review=cachedReview&&inSources(cachedReview.x,selected)?cachedReview:null;back=(review||pos>=0)&&wasBack;render();writeBackup()},hook(fn){let old=writeBackup;writeBackup=function(...args){let ok=old(...args);if(ok)fn(snapshot());return ok}}};
+window.czCloudBridge={snapshot,valid,apply(b){if(!valid(b))throw Error('Ungültiger Cloud-Stand');let known=new Set(base.map(key));extra=b.cards.filter(x=>{let k=key(x);if(known.has(k))return Array.isArray(x.origins);known.add(k);return true});data=dedup([...base,...extra]);worths={...(b.worths||{})};save('cz-worths',worths);marks=migrateMarks(Object.assign(Object.create(null),b.marks));splitMarks=migrateMarks(Object.fromEntries(Object.entries(b.splitMarks||{}).filter(([k,v])=>Array.isArray(v?.points))));save('cz-points-v1',splitMarks);let cachedReview=review;let previous=deck.map(key),current=deck[i]&&key(deck[i]),wasBack=back;let selected=new Set(b.settings.lessons.map(String));applySharedFilters(b.settings);lessons();for(let e of $('lessons').querySelectorAll('input'))e.checked=selected.has(e.value);refresh();let rank=new Map(previous.map((k,j)=>[k,j]));deck.sort((a,b)=>(rank.get(key(a))??1e9)-(rank.get(key(b))??1e9));let pos=deck.findIndex(x=>key(x)===current);i=pos<0?0:pos;review=cachedReview&&inSources(cachedReview.x,selected)?cachedReview:null;back=(review||pos>=0)&&wasBack;render();writeBackup();window.dispatchEvent(new Event('czWorthsApplied'))},hook(fn){let old=writeBackup;writeBackup=function(...args){let ok=old(...args);if(ok)fn(snapshot());return ok}}};
 
 // Journal is installed synchronously, before any network or Firebase initialization.
 const canonical=new Map(base.map(x=>[key(x),x]));const cloudJournalKey='cz-points-journal-v1';
@@ -946,6 +951,15 @@ body.wlActive>main{display:none!important}
 #wlView button:disabled{opacity:.5;cursor:default}
 #wlView .wlDetailLink{color:#c92e39;background:transparent;border:0;padding:0 5px;line-height:1;font-size:15px;min-height:28px;min-width:28px;vertical-align:middle}
 #wlView .wlDetailLink:focus-visible{outline:2px solid #c92e39}
+#wlSheet .wlWorth{display:flex;align-items:center;gap:0;width:max-content;max-width:100%;white-space:nowrap;margin:.22em 0 .11em;line-height:1;break-inside:avoid}
+#wlView .wlWorth button{box-sizing:border-box;display:inline-grid;place-items:center;flex:none;width:25px;height:26px;padding:0;border:0;border-radius:4px;background:transparent;touch-action:manipulation}
+#wlView .wlWorth button i{display:block;width:11px;height:11px;border-radius:50%;background:var(--ink);border:1px solid #0002}
+#wlView .wlWorth button[aria-pressed=true] i{box-shadow:0 0 0 2px white,0 0 0 3.5px #203448}
+#wlView .wlWorth button:focus-visible{outline:2px dashed #203448;outline-offset:-1px}
+#wlView .wlWorth button:disabled{opacity:1;cursor:default}
+#wlSheet .wlPrintPages .wlWorth button{width:15px;height:16px}
+#wlSheet .wlPrintPages .wlWorth button i{width:8px;height:8px}
+@media print{#wlView .wlWorth button{width:15px;height:16px}#wlView .wlWorth button i{width:8px;height:8px}}
 #wlView .wlAudioBar{background:white;border:1px solid #ced8e2;border-radius:10px;padding:12px;display:grid;gap:8px;margin-bottom:12px}
 #wlView .wlAudioBar .wlControls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #wlAudioPlayer{width:100%;max-width:100%}#wlAudioPlayer[hidden],#wlAudioSave[hidden]{display:none}
@@ -1045,6 +1059,34 @@ body.wlActive>:not(#wlView),#wlView nav{display:none!important}
  $('wlDetailClose').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{detailTrigger?.focus({preventScroll:true});detailTrigger=null});
  table.addEventListener('click',e=>{const b=e.target.closest('.wlDetailLink');if(b){e.stopPropagation();showDetail(b)}});
+ // All value edits share the exact same card-keyed storage and sync journal.
+ let worthListChanged=false;
+ function listWorthBar(x,index){
+  const value=worth(x);
+  return '<span class="wlWorth" role="group" aria-label="Wert">'+['important','rare','minor'].map(id=>{
+   const label=choices.valueFilter.find(o=>o.value===id).label;
+   return '<button type="button" data-worth="'+id+'" data-card="'+index+'" data-ink="'+inks[id]+'" style="--ink:'+inks[id]+'" aria-label="'+label+'" aria-pressed="'+(value===id)+'"><i aria-hidden="true"></i></button>';
+  }).join('')+'</span>';
+ }
+ function syncListWorth(group,x){
+  const v=worth(x);
+  group.querySelectorAll('[data-worth]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.worth===v)));
+ }
+ table.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-worth]');if(!button)return;
+  e.stopPropagation();
+  const x=rows[Number(button.dataset.card)]?.card;if(!x||!persistWorth(x,button.dataset.worth))return;
+  worthListChanged=true;syncListWorth(button.closest('.wlWorth'),x);
+  writeBackup();view.dispatchEvent(new Event('wlRedrawn'));
+ });
+ window.addEventListener('czWorthsApplied',()=>{
+  if(view.hidden||!rows)return;
+  for(const group of table.querySelectorAll('.wlWorth')){
+   const x=rows[Number(group.firstElementChild.dataset.card)]?.card;
+   if(x)syncListWorth(group,x);
+  }
+  view.dispatchEvent(new Event('wlRedrawn'));
+ });
  function detailLink(index,example){return '<button type="button" class="wlDetailLink" data-card="'+index+'"'+(example==null?'':' data-example="'+example+'"')+' aria-label="Vokabelkarte: '+(example==null?'Grundwort':'Beispielsatz')+'" title="Zusatzinformationen öffnen">▶</button>'}
 
 table.addEventListener('click',e=>{let el=e.target.closest('td[lang=cs] strong,td[lang=cs] em');if(el){interruptForCardSpeech();speak(el.textContent)}});
@@ -1098,7 +1140,7 @@ function draw(){
  };
  table.insertAdjacentHTML('beforeend',cards.map(({card:x,history},index)=>{
  const note=[names[x.t],x.k||governedCases(x).join(', ')].filter(Boolean).join(' · ');
- return '<tbody>'+pair(head(preferredGroundWord(x),note,x.t)+(groundAlternatives(x).length?'<div class="wlMeta">Alternative: '+groundAlternatives(x).map(esc).join(' / ')+'</div>':'')+detailLink(index),head(x.d,source(x))+germanSecond(x.dAlt,x.dLiteral)+history)+
+ return '<tbody>'+pair(head(preferredGroundWord(x),note,x.t)+(groundAlternatives(x).length?'<div class="wlMeta">Alternative: '+groundAlternatives(x).map(esc).join(' / ')+'</div>':'')+detailLink(index)+listWorthBar(x,index),head(x.d,source(x))+germanSecond(x.dAlt,x.dLiteral)+history)+
  visibleExamples(x).map((e,j)=>pair('<em>'+esc(plain(e.cz))+'</em>'+detailLink(index,j),'<em>'+esc(e.de)+'</em>'+germanSecond(e.deAlt,e.deLiteral))).join('')+'</tbody>';
   }).join(''));
   table.querySelectorAll('td[lang=cs] strong,td[lang=cs] em').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button')});
@@ -1117,7 +1159,7 @@ function draw(){
  $('wlOpen').onclick=()=>{
  // A new word list retains the original default: highest score first, German A–Z, bilingual continuous playback.
  $('wlScoreSort').value='desc';$('wlSort').value='de';$('wlAlphaOrder').value='asc';czechOnly.checked=false;loop.checked=true;loop.disabled=false;previousLoop=true;
- y=scrollY;
+ y=scrollY;worthListChanged=false;
  const sources=[...$('lessons').querySelectorAll('input:checked')].map(e=>e.value);
  rows=deck.map(printEntry);sortRows();
  labels=filterIds.filter(id=>picks[id].length).map(id=>pickedOptions(id).map(o=>o.label).join(', '));
@@ -1127,6 +1169,10 @@ function draw(){
 };
 $('wlBack').onclick=()=>{
  stopListAudio();stopSpeech();view.hidden=true;page.remove();document.body.classList.remove('wlActive');
+ if(worthListChanged){
+  if(picks.valueFilter.length)resumeDeck();else render();
+  writeBackup();
+ }
  $('wlOpen').focus({preventScroll:true});window.scrollTo(0,y);
 };
 view.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open)$('wlBack').click()});
@@ -1243,7 +1289,7 @@ function muxAAC(frames,stsd,blocks=null){
 
 
  $('wlSave').onclick=()=>{
- const copy=$('wlSheet').cloneNode(true);copy.querySelectorAll('.wlDetailLink').forEach(n=>n.remove());
+ const copy=$('wlSheet').cloneNode(true);copy.querySelectorAll('.wlDetailLink').forEach(n=>n.remove());copy.querySelectorAll('.wlWorth button').forEach(b=>b.disabled=true);
  const html='<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tschechisch · Wortliste</title>'+$('wlStyle').outerHTML+page.outerHTML+'<body class="wlActive"><div id="wlView"><nav><button id="wlPrint">Direkt drucken · A4</button><button type="button" id="wlPdf">Als PDF speichern</button></nav>'+copy.outerHTML+'</div>'+$('wlExporter').outerHTML+'</body></html>';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.download='Wortliste_Tschechisch.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 };
@@ -1903,6 +1949,13 @@ by('wlPdf').onclick=()=>{
  const result=[];let x=0,h=0;
  for(const el of td.children){
  if(el.classList.contains('wlDetailLink'))continue;
+ if(el.classList.contains('wlWorth')){
+  x=0;h+=14;
+  for(const b of el.querySelectorAll('[data-worth]')){
+   result.push({circle:b.dataset.ink,worth:true,active:b.getAttribute('aria-pressed')==='true',x,h});x+=14;
+  }
+  continue;
+ }
  if(el.classList.contains('wlHistory')){
  x=0;h+=14;
  for(const d of el.querySelectorAll('i')){
@@ -1945,7 +1998,12 @@ by('wlPdf').onclick=()=>{
  for(const r of rows){
  r.forEach((c,j)=>c.result.forEach(t=>{
  if(t.circle){
- 
+ if(t.worth){
+  const cx=(j?col:left)+t.x+4,cy=y+t.h-3.5;
+  doc.setDrawColor(t.circle).setFillColor(t.circle).setLineWidth(.65).circle(cx,cy,3.3,'F');
+  if(t.active)doc.setDrawColor(ink).setLineWidth(1).circle(cx,cy,5.1,'S');
+  return;
+ }
  doc.setDrawColor(t.circle).setFillColor(t.circle).setLineWidth(.65)
  .circle((j?col:left)+t.x+3.4,y+t.h-3.5,3.3,t.empty?'S':'F');
  return;
