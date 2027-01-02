@@ -975,6 +975,19 @@ body.wlActive>main{display:none!important}
 #wlSheet .wlPrintPages .wlWorth button{width:15px;height:16px}
 #wlSheet .wlPrintPages .wlWorth button i{width:8px;height:8px}
 @media print{#wlView .wlWorth button{width:15px;height:16px}#wlView .wlWorth button i{width:8px;height:8px}}
+#wlView .wlSavedBar{background:white;border:1px solid #ced8e2;border-radius:10px;padding:10px 12px;display:grid;gap:8px;margin-bottom:12px}
+#wlView .wlSavedBar .wlControls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#wlView .wlSavedBar label{flex:1 1 250px;min-width:0}
+#wlView .wlSavedBar input,#wlView .wlSavedBar select{font:inherit;min-width:0;max-width:100%;flex:1;padding:8px;border:1px solid #aac1d4;border-radius:8px;background:white;color:#174575}
+#wlView .wlSavedBar small{min-height:1em}
+#wlSheet tbody.wlEntry>tr:first-child>td[lang=cs]{position:relative;padding-right:32px}
+#wlView button.wlFold{position:absolute;right:0;top:.35em;color:#11457e;border:0;background:transparent;padding:0;width:28px;height:28px;line-height:28px;font-size:19px;border-radius:4px;touch-action:manipulation;z-index:1}
+#wlView button.wlFold:hover{background:#e2ebf7}
+#wlSheet tbody.wlFolded>tr>td{height:30px;padding:0;border-bottom:1px solid #e1e6ec}
+#wlSheet tbody.wlFolded button.wlFold{top:0}
+@media (hover:hover) and (pointer:fine){#wlView button.wlFold[aria-expanded=false]:hover::after{content:attr(data-pair);position:absolute;right:0;top:100%;z-index:10;width:max-content;max-width:min(310px,42vw);white-space:normal;text-align:left;background:#11457e;color:white;font-size:13px;font-weight:500;line-height:1.35;padding:7px 10px;border-radius:7px;box-shadow:0 2px 6px #17345130;pointer-events:none;overflow-wrap:anywhere}#wlView button.wlFold:hover{z-index:12}}
+@media print{#wlView .wlSavedBar,.wlFold,.wlFolded{display:none!important}#wlSheet tbody.wlEntry>tr:first-child>td[lang=cs]{padding-right:0}}
+#wlSheet .wlPrintPages tbody.wlEntry>tr:first-child>td[lang=cs]{padding-right:0}
 #wlView .wlAudioBar{background:white;border:1px solid #ced8e2;border-radius:10px;padding:12px;display:grid;gap:8px;margin-bottom:12px}
 #wlView .wlAudioBar .wlControls{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #wlAudioPlayer{width:100%;max-width:100%}#wlAudioPlayer[hidden],#wlAudioSave[hidden]{display:none}
@@ -1040,6 +1053,11 @@ body.wlActive>:not(#wlView),#wlView nav{display:none!important}
 <label>Punktzahl <select id="wlScoreSort" aria-label="Sortierung nach gewichteter Punktzahl"><option value="none">Aus</option><option value="desc" selected>Höchste zuerst ↓</option><option value="asc">Niedrigste zuerst ↑</option></select></label>
 <label>Alphabetisch <select id="wlSort" aria-label="Alphabetische Sortierung"><option value="cs">CZ</option><option value="de" selected>DE</option></select></label>
 <label>Reihenfolge <select id="wlAlphaOrder" aria-label="Alphabetische Reihenfolge"><option value="asc" selected>A–Z</option><option value="desc">Z–A</option></select></label></nav>
+<section class="wlSavedBar" aria-label="Eigene Wortlisten">
+<div class="wlControls"><label>Listenname <input id="wlName" type="text" maxlength="60" placeholder="z. B. Schwierige Wörter"></label><button type="button" id="wlSaveNamed">Liste speichern</button></div>
+<div class="wlControls"><label>Gespeicherte Listen <select id="wlSaved"><option value="">Liste auswählen …</option></select></label><button type="button" id="wlLoadNamed" disabled>Öffnen</button><button type="button" id="wlDeleteNamed" disabled>Löschen</button></div>
+<small id="wlSavedStatus" role="status" aria-live="polite"></small>
+</section>
 <section class="wlAudioBar" aria-label="Wortliste vorlesen">
 <div class="wlControls"><button type="button" id="wlDirect">▶ Vorlesen</button><label><input id="wlLoop" type="checkbox" checked> Loop</label><label><input id="wlCzechOnly" type="checkbox"> Nur Tschechisch (Loop)</label></div>
 <div class="wlControls"><button type="button" id="wlPrev" aria-label="Vorherige Vokabel">⏮</button><button type="button" id="wlPause">Pause</button><button type="button" id="wlStop">Stopp</button><button type="button" id="wlNext" aria-label="Nächste Vokabel">⏭</button></div>
@@ -1110,7 +1128,69 @@ table.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)&&e.target.
 const names={ma:'männlich belebt',mi:'männlich unbelebt',f:'weiblich',n:'Neutrum'};
 const page=document.createElement('style');
 page.textContent='@page{size:A4 portrait;margin:13mm 14mm}';
-let y,rows,labels;
+let y,rows,labels,folded=new Set(),listName='',listDate=new Date();
+const namedListKey='cz-named-wordlists-v1';
+const visibleRows=()=> (rows||[]).filter(({card})=>!folded.has(key(card)));
+function savedLists(){
+ const value=get(namedListKey,[]);return Array.isArray(value)?value.filter(l=>l&&typeof l.name==='string'&&Array.isArray(l.keys)&&Array.isArray(l.folded)):[];
+}
+function persistLists(lists){
+ try{testStorage.setItem(namedListKey,JSON.stringify(lists));return true}
+ catch(e){$('wlSavedStatus').textContent='Speichern nicht möglich. Der lokale Speicher ist nicht verfügbar oder voll.';return false}
+}
+function refreshSaved(selected=''){
+ const select=$('wlSaved');select.replaceChildren(new Option('Liste auswählen …',''));
+ for(const l of savedLists().sort((a,b)=>a.name.localeCompare(b.name,'de')))select.add(new Option(l.name+' ('+(l.keys.length-l.folded.length)+')',l.name));
+ select.value=selected;syncSavedButtons();
+}
+function syncSavedButtons(){$('wlLoadNamed').disabled=$('wlDeleteNamed').disabled=!$('wlSaved').value}
+$('wlSaved').onchange=syncSavedButtons;
+$('wlSaveNamed').onclick=()=>{
+ const name=$('wlName').value.trim();if(!name){$('wlSavedStatus').textContent='Bitte einen Listennamen eingeben.';$('wlName').focus();return}
+ if(!rows?.length)return;
+ const lists=savedLists(),existing=lists.find(l=>l.name===name);
+ if(existing&&!confirm('Gespeicherte Liste „'+name+'“ überschreiben?'))return;
+ const record={name,keys:rows.map(({card})=>key(card)),folded:[...folded],labels:[...labels],score:$('wlScoreSort').value,alphabet:$('wlSort').value,order:$('wlAlphaOrder').value,date:listDate.toISOString()};
+ if(!persistLists([...lists.filter(l=>l.name!==name),record]))return;
+ listName=name;$('wlName').value=name;refreshSaved(name);refreshListStatus();view.dispatchEvent(new Event('wlRedrawn'));
+ $('wlSavedStatus').textContent='„'+name+'“ auf diesem Gerät gespeichert · '+visibleRows().length+' sichtbar, '+folded.size+' eingeklappt.';
+};
+$('wlLoadNamed').onclick=()=>{
+ const record=savedLists().find(l=>l.name===$('wlSaved').value);if(!record)return;
+ const byKey=new Map(data.map(x=>[key(x),x]));
+ const resolve=k=>byKey.get(k)||byKey.get(duplicateAliases[k]);
+ const cards=[...new Set(record.keys.map(resolve).filter(Boolean))];
+ if(!cards.length){$('wlSavedStatus').textContent='Keine Karten dieser Liste sind noch vorhanden.';return}
+ stopListAudio();stopSpeech();
+ rows=cards.map(printEntry);folded=new Set(record.folded.map(resolve).filter(x=>x&&cards.includes(x)).map(key));
+ listName=record.name;listDate=new Date(record.date);if(!Number.isFinite(listDate.getTime()))listDate=new Date();
+ labels=Array.isArray(record.labels)?record.labels:[];
+ $('wlName').value=listName;$('wlScoreSort').value=['none','desc','asc'].includes(record.score)?record.score:'desc';
+ $('wlSort').value=record.alphabet==='cs'?'cs':'de';$('wlAlphaOrder').value=record.order==='desc'?'desc':'asc';
+ draw();$('wlSavedStatus').textContent='„'+listName+'“ geöffnet.'+(cards.length<record.keys.length?' Einige Karten sind nicht mehr vorhanden.':'');
+};
+$('wlDeleteNamed').onclick=()=>{
+ const name=$('wlSaved').value;if(!name||!confirm('Gespeicherte Liste „'+name+'“ löschen? Die Vokabeln bleiben im Trainer erhalten.'))return;
+ if(!persistLists(savedLists().filter(l=>l.name!==name)))return;
+ if(listName===name){listName='';$('wlName').value='';refreshListStatus();view.dispatchEvent(new Event('wlRedrawn'))}
+ refreshSaved();$('wlSavedStatus').textContent='„'+name+'“ gelöscht.';
+};
+function foldButton(x,index,isFolded){
+ const pair=plain(germanGround(x))+' — '+plain(preferredGroundWord(x));
+ return '<button type="button" class="wlFold" data-card="'+index+'" aria-expanded="'+(!isFolded)+'" aria-label="'+esc((isFolded?'Aufklappen: ':'Wegklappen: ')+pair)+'"'+(isFolded?' data-pair="'+esc(pair)+'"':'')+'>'+(isFolded?'▸':'▾')+'</button>';
+}
+table.addEventListener('click',e=>{
+ const b=e.target.closest('button.wlFold');if(!b)return;
+ const index=Number(b.dataset.card),entry=rows[index];if(!entry)return;
+ const k=key(entry.card),oldTop=b.getBoundingClientRect().top;
+ stopListAudio();
+ if(folded.has(k))folded.delete(k);else folded.add(k);
+ b.closest('tbody').outerHTML=entryMarkup(entry,index,$('wlSort').value==='de');
+ const next=table.querySelector('button.wlFold[data-card="'+index+'"]');
+ activateWordLinks(next.closest('tbody'));refreshListStatus();updateAudioControls();
+ next.focus({preventScroll:true});window.scrollBy(0,next.getBoundingClientRect().top-oldTop);
+ view.dispatchEvent(new Event('wlRedrawn'));
+});
 function source(x){return cardOrigin(x)}
 function printEntry(card){
  const p=pointState(card),marks=p.points||[];
@@ -1132,19 +1212,20 @@ function printEntry(card){
  const history='<div class="wlHistory">'+dots.map(c=>'<i data-dot="'+c+'" data-ink="'+palette[c]+'" style="color:'+palette[c]+'"></i>').join('')+'<span>'+display+' Pkt.</span></div>';
  return {card,score,history};
 }
-function draw(){
- const cards=rows;
- const germanFirst=$('wlSort').value==='de';
- const headings=table.tHead.rows[0].cells;
- headings[0].textContent=germanFirst?'Deutsch':'Tschechisch';
- headings[1].textContent=germanFirst?'Tschechisch':'Deutsch';
- $('wlTitle').textContent='Wortliste · '+cards.length+(cards.length===1?' Vokabel':' Vokabeln');
- $('wlDate').textContent='Erstellt am '+new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date());
- $('wlInfo').textContent=labels.filter(Boolean).join(' · ')||'Alle ausgewählten Karten';
- table.hidden=!cards.length;
- $('wlEmpty').hidden=!!cards.length;
- $('wlPrint').disabled=$('wlPdf').disabled=$('wlSave').disabled=!cards.length;
- table.querySelectorAll('tbody').forEach(b=>b.remove());
+function refreshListStatus(){
+ const count=visibleRows().length;
+ $('wlTitle').textContent=(listName||'Wortliste')+' · '+count+(count===1?' Vokabel':' Vokabeln');
+ $('wlDate').textContent='Erstellt am '+new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}).format(listDate);
+ $('wlInfo').textContent=[labels.filter(Boolean).join(' · ')||'Alle ausgewählten Karten',folded.size?folded.size+' eingeklappt':''].filter(Boolean).join(' · ');
+ table.hidden=!rows.length;$('wlEmpty').hidden=!!rows.length;
+ $('wlPrint').disabled=$('wlPdf').disabled=$('wlSave').disabled=!count;
+ $('wlSaveNamed').disabled=!rows.length;
+}
+function activateWordLinks(root){
+ root.querySelectorAll('td[lang=cs] strong,td[lang=cs] em').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button')});
+}
+function entryMarkup({card:x,history},index,germanFirst){
+ const isFolded=folded.has(key(x));
  const head=(w,n,type='')=>{
  const cls=Object.prototype.hasOwnProperty.call(names,type)?' class="'+type+'"':'';
  const word=type?esc(w).replace(/\[e\]/g,'<u>e</u>'):esc(w);
@@ -1154,16 +1235,20 @@ function draw(){
  const cz='<td lang="cs">'+a+'</td>',de='<td lang="de">'+b+'</td>';
  return '<tr>'+(germanFirst?de+cz:cz+de)+'</tr>';
  };
- table.insertAdjacentHTML('beforeend',cards.map(({card:x,history},index)=>{
+ if(isFolded)return '<tbody class="wlEntry wlFolded">'+pair(foldButton(x,index,true),'')+'</tbody>';
  const note=[names[x.t],x.k||governedCases(x).join(', ')].filter(Boolean).join(' · ');
- return '<tbody>'+pair(head(preferredGroundWord(x),note,x.t)+(groundAlternatives(x).length?'<div class="wlMeta">Alternative: '+groundAlternatives(x).map(esc).join(' / ')+'</div>':'')+detailLink(index)+listWorthBar(x,index),head(germanGround(x),source(x))+germanGroundSecond(x)+history)+
+ return '<tbody class="wlEntry">'+pair(head(preferredGroundWord(x),note,x.t)+(groundAlternatives(x).length?'<div class="wlMeta">Alternative: '+groundAlternatives(x).map(esc).join(' / ')+'</div>':'')+detailLink(index)+listWorthBar(x,index)+foldButton(x,index,false),head(germanGround(x),source(x))+germanGroundSecond(x)+history)+
  visibleExamples(x).map((e,j)=>pair('<em>'+esc(plain(e.cz))+'</em>'+detailLink(index,j),'<em>'+esc(e.de)+'</em>'+germanSecond(e.deAlt,e.deLiteral))).join('')+'</tbody>';
-  }).join(''));
-  table.querySelectorAll('td[lang=cs] strong,td[lang=cs] em').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button')});
-  view.dispatchEvent(new Event('wlRedrawn'));
-  updateAudioControls();
- }
- const sortRows=()=>{
+}
+function draw(){
+ const germanFirst=$('wlSort').value==='de',headings=table.tHead.rows[0].cells;
+ headings[0].textContent=germanFirst?'Deutsch':'Tschechisch';headings[1].textContent=germanFirst?'Tschechisch':'Deutsch';
+ refreshListStatus();
+ table.querySelectorAll('tbody').forEach(b=>b.remove());
+ table.insertAdjacentHTML('beforeend',rows.map((entry,index)=>entryMarkup(entry,index,germanFirst)).join(''));
+ activateWordLinks(table);view.dispatchEvent(new Event('wlRedrawn'));updateAudioControls();
+}
+const sortRows=()=>{
   const scoreMode=$('wlScoreSort').value,alphabet=$('wlSort').value,alphaDirection=$('wlAlphaOrder').value==='desc'?-1:1;
   return rows.sort((a,b)=>{
    const scoreOrder=scoreMode==='desc'?b.score-a.score:scoreMode==='asc'?a.score-b.score:0;
@@ -1175,7 +1260,7 @@ function draw(){
  $('wlOpen').onclick=()=>{
  // A new word list retains the original default: highest score first, German A–Z, bilingual continuous playback.
  $('wlScoreSort').value='desc';$('wlSort').value='de';$('wlAlphaOrder').value='asc';czechOnly.checked=false;loop.checked=true;loop.disabled=false;previousLoop=true;
- y=scrollY;worthListChanged=false;
+ y=scrollY;worthListChanged=false;folded=new Set();listName='';listDate=new Date();$('wlName').value='';$('wlSavedStatus').textContent='';refreshSaved();
  const sources=[...$('lessons').querySelectorAll('input:checked')].map(e=>e.value);
  rows=deck.map(printEntry);sortRows();
  labels=filterIds.filter(id=>picks[id].length).map(id=>pickedOptions(id).map(o=>o.label).join(', '));
@@ -1242,9 +1327,9 @@ function muxAAC(frames,stsd,blocks=null){
  const newLexicalAudioKeys=new Set(["[2,\"směrovací\",\"adj\"]", "[3,\"jídelní\",\"adj\"]", "[1,\"prosím\",\"part\"]", "[1,\"se\",\"pron\"]", "[1,\"mít se\",\"v\"]", "[1,\"ujít\",\"v\"]", "[3,\"si\",\"pron\"]", "[\"11NOV26\",\"zdraví\",\"n\"]", "[\"01AUG26\",\"stát\",\"v\"]", "[\"01AUG26\",\"okej\",\"int\"]", "[\"01AUG26\",\"souhlasit\",\"v\"]", "[\"01AUG26\",\"drahý\",\"adj\"]", "[\"01AUG26\",\"pomoct\",\"v\"]", "[\"01AUG26\",\"pomáhat\",\"v\"]", "[\"01AUG26\",\"hodina\",\"f\"]", "[\"01AUG26\",\"záchod\",\"mi\"]", "[\"01AUG26\",\"pomoc\",\"f\"]", "[\"01AUG26\",\"sanitka\",\"f\"]", "[\"01AUG26\",\"zavolat\",\"v\"]", "[\"09DEC26\",\"zdravotní\",\"adj\"]", "[1,\"díky\",\"int\"]", "[\"01AUG26\",\"dík\",\"mi\"]"]);
  let audioOmitted=0;
  const omittedNotice=()=>audioOmitted?' · '+audioOmitted+' neue Karte(n) ohne vollständige Aufnahme vorübergehend ausgelassen':'';
- const makePlan=()=>rows.map(({card})=>speechItems(card));
+ const makePlan=(selected=visibleRows())=>selected.map(({card})=>speechItems(card));
  function updateAudioControls(){
-  const n=rows?.length||0;$('wlDirect').disabled=!n||mode==='prepare';
+  const n=visibleRows().length;$('wlDirect').disabled=!n||mode==='prepare';
   $('wlPrev').disabled=$('wlNext').disabled=$('wlPause').disabled=mode!=='track'||loadingTrack;
   $('wlStop').disabled=mode==='idle';$('wlStop').textContent=mode==='prepare'?'Abbrechen':'Stopp';
   $('wlPause').textContent=paused?'Fortsetzen':'Pause';saveTrack.hidden=!(mode==='track'&&fullTrack);
@@ -1290,11 +1375,11 @@ function muxAAC(frames,stsd,blocks=null){
   try{await Promise.all(Array.from({length:4},worker));if(token!==generation)return;fullTrack=await makeTrack(0,plan.length,token);if(token!==generation)return;audioListPreparing=false;scheduleOfflineAudio(1000);if(active?.complete)fullTrack=active;updateAudioControls();statusLine();if(active&&!active.complete&&player.paused&&!loadingTrack){const p=trackPosition(),offset=player.currentTime-active.starts[p-active.start];void playTrack(fullTrack,p,offset,token,false)}}catch(e){if(token===generation){backgroundError=e.message;audioListPreparing=false;scheduleOfflineAudio(1000);statusLine()}}
  }
  async function prepareList(){
-  stopListAudio();stopSpeech();plan=makePlan();if(!plan.length)return;mode='prepare';audioListPreparing=true;controller=new AbortController();let token=generation;cachePromise=caches.open(TRAINER_AUDIO_CACHE).catch(()=>null);sayState('Erste Vokabeln werden vorbereitet …');updateAudioControls();
+  stopListAudio();stopSpeech();const selected=visibleRows();plan=makePlan(selected);if(!plan.length)return;mode='prepare';audioListPreparing=true;controller=new AbortController();let token=generation;cachePromise=caches.open(TRAINER_AUDIO_CACHE).catch(()=>null);sayState('Erste Vokabeln werden vorbereitet …');updateAudioControls();
   // Only test newly reorganized cards. The previous loop preparation is unchanged for the existing vocabulary.
-  if(rows.some(({card})=>newLexicalAudioKeys.has(key(card)))){
+  if(selected.some(({card})=>newLexicalAudioKeys.has(key(card)))){
    try{const c=await cachePromise;if(c){let m;try{m=await getAudioManifest(c,navigator.onLine!==false)}catch{try{m=await getAudioManifest(c,false)}catch{}}
-    if(m){const available=new Set(m.files.map(f=>trainerAudioURL(f.path)));const checks=await Promise.all(rows.map(async ({card},i)=>!newLexicalAudioKeys.has(key(card))|| (await Promise.all(plan[i].map(async item=>available.has(await recordedAudioPath(item.lang,item.text))))).every(Boolean)));if(token!==generation)return;audioOmitted=checks.filter(v=>!v).length;plan=plan.filter((_,i)=>checks[i]);}
+    if(m){const available=new Set(m.files.map(f=>trainerAudioURL(f.path)));const checks=await Promise.all(selected.map(async ({card},i)=>!newLexicalAudioKeys.has(key(card))|| (await Promise.all(plan[i].map(async item=>available.has(await recordedAudioPath(item.lang,item.text))))).every(Boolean)));if(token!==generation)return;audioOmitted=checks.filter(v=>!v).length;plan=plan.filter((_,i)=>checks[i]);}
    }}catch(e){if(token!==generation)return}
    if(!plan.length){stopListAudio('Für diese Auswahl fehlen vollständige Premium-Aufnahmen. Einzelwortkarten können weiterhin gelernt werden.');return}
   }
@@ -1305,9 +1390,9 @@ function muxAAC(frames,stsd,blocks=null){
 
 
  $('wlSave').onclick=()=>{
- const copy=$('wlSheet').cloneNode(true);copy.querySelectorAll('.wlDetailLink').forEach(n=>n.remove());copy.querySelectorAll('.wlWorth button').forEach(b=>b.disabled=true);
+ const copy=$('wlSheet').cloneNode(true);copy.querySelectorAll('.wlDetailLink,.wlFold,.wlFolded,.wlPrintPages').forEach(n=>n.remove());copy.querySelectorAll('.wlWorth button').forEach(b=>b.disabled=true);
  const html='<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tschechisch · Wortliste</title>'+$('wlStyle').outerHTML+page.outerHTML+'<body class="wlActive"><div id="wlView"><nav><button id="wlPrint">Direkt drucken · A4</button><button type="button" id="wlPdf">Als PDF speichern</button></nav>'+copy.outerHTML+'</div>'+$('wlExporter').outerHTML+'</body></html>';
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.download='Wortliste_Tschechisch.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.download=(listName?listName.replace(/[\\/:*?"<>|]/g,'_'):'Wortliste_Tschechisch')+'.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 };
 })();
 </script>
@@ -1864,7 +1949,7 @@ function build(){
  if(!src.tBodies.length)return;
  const pages=document.createElement('div');
  pages.className='wlPrintPages';
- const measure=src.cloneNode(true);measure.querySelectorAll('.wlDetailLink').forEach(n=>n.remove());
+ const measure=src.cloneNode(true);measure.querySelectorAll('.wlDetailLink,.wlFold,.wlFolded').forEach(n=>n.remove());
  const bodies=Array.from(measure.tBodies);
  function page(first){
  const box=document.createElement('div');
@@ -1937,9 +2022,9 @@ by('wlPdf').onclick=()=>{
  const colors={ma:'#419bd1',mi:'#174dad',f:'#c92e39',n:'#16803c'};
  let y;
  function header(){
- font('bold',16);draw(title,left,48,navy);
- font('bold',10);draw(date,left,65,ink);
- y=80;font('normal',10);
+ font('bold',16);let titleY=48;for(const t of doc.splitTextToSize(title,517)){draw(t,left,titleY,navy);titleY+=18}
+ font('bold',10);draw(date,left,titleY-1,ink);
+ y=titleY+14;font('normal',10);
  if(dot)doc.setFillColor({'🟢':'#16803c','🟡':'#efbd22','🔴':'#cb1821','⚪':'#c6cdd6','🔵':'#174dad'}[dot]).circle(left+4,y-3.5,4,'F');
  for(const t of doc.splitTextToSize(filters,dot?501:515)){draw(t,left+(dot?13:0),y,grey);y+=12}
  line(y-4);
@@ -1964,7 +2049,7 @@ by('wlPdf').onclick=()=>{
  function cell(td){
  const result=[];let x=0,h=0;
  for(const el of td.children){
- if(el.classList.contains('wlDetailLink'))continue;
+ if(el.classList.contains('wlDetailLink')||el.classList.contains('wlFold'))continue;
  if(el.classList.contains('wlWorth')){
   x=0;h+=14;
   for(const b of el.querySelectorAll('[data-worth]')){
@@ -2006,7 +2091,8 @@ by('wlPdf').onclick=()=>{
  return {result,height:h+14};
  }
  header();
- for(const body of by('wlSheet').querySelectorAll('tbody')){
+ for(const body of by('wlSheet').querySelector('table').tBodies){
+ if(body.classList.contains('wlFolded'))continue;
  const rows=Array.from(body.rows,r=>Array.from(r.cells,cell));
  const height=r=>Math.max(...r.map(c=>c.height));
  const total=rows.reduce((n,r)=>n+height(r),0);
